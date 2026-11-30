@@ -56,6 +56,7 @@ export default function AdminDashboard() {
         '/admin/sertifikat': 'Sertifikat',
         '/admin/testimoni': 'Testimoni',
         '/admin/galeri': 'Galeri',
+        '/admin/chatbot-knowledge': 'Knowledge Chatbot AI',
         '/admin/laporan': 'Laporan',
         '/admin/pengaturan': 'Pengaturan',
     }), []);
@@ -70,6 +71,7 @@ export default function AdminDashboard() {
         'Sertifikat': '/admin/sertifikat',
         'Testimoni': '/admin/testimoni',
         'Galeri': '/admin/galeri',
+        'Knowledge Chatbot AI': '/admin/chatbot-knowledge',
         'Laporan': '/admin/laporan',
         'Pengaturan': '/admin/pengaturan',
     }), []);

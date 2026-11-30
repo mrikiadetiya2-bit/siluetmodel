@@ -308,6 +308,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(RunwaySeeder::class);
+        $this->call(ChatbotKnowledgeSeeder::class);
 
         $this->command?->info('Seeding completed successfully!');
     }

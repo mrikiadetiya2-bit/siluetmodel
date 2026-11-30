@@ -50,6 +50,7 @@ class GeminiService
                 'emotion' => $fallback['emotion'],
                 'conversation_id' => $conversationId,
                 'provider' => 'local_fallback',
+                'matched_knowledge' => $fallback['matched_knowledge'] ?? null,
             ];
         }
 
@@ -63,6 +64,7 @@ class GeminiService
                 'emotion' => $response['emotion'],
                 'conversation_id' => $conversationId,
                 'provider' => 'gemini',
+                'matched_knowledge' => null,
             ];
         } catch (\Throwable $e) {
             Log::warning('Gemini API call failed, falling back to local engine', [
@@ -79,8 +81,18 @@ class GeminiService
                 'emotion' => $fallback['emotion'],
                 'conversation_id' => $conversationId,
                 'provider' => 'local_fallback',
+                'matched_knowledge' => $fallback['matched_knowledge'] ?? null,
             ];
         }
+    }
+
+    /**
+     * Clear cached public knowledge base whenever admin updates custom knowledge.
+     */
+    public function clearKnowledgeCache(): void
+    {
+        self::$cachedKnowledgeBase = null;
+        $this->forgetCache('siluet_public_chatbot_knowledge');
     }
 
     /**
@@ -342,7 +354,201 @@ SECTION;
 - Cara Daftar: Calon peserta dapat mendaftar online melalui tombol 'Daftar Sekarang' di website (/register) atau chat WhatsApp admin studio.
 SECTION;
 
+        // 7. Basis Pengetahuan Tambahan Resmi dari Admin (/admin/chatbot-knowledge)
+        $customKnowledge = $this->fetchCustomAdminKnowledgeStringSafe();
+        if ($customKnowledge !== '') {
+            $sections[] = <<<SECTION
+[BASIS PENGETAHUAN TAMBAHAN RESMI DARI ADMIN SILUET MODEL TALA]
+Catatan Penting: Informasi di bawah ini ditambahkan langsung oleh Admin Siluet Model Tala. Utamakan informasi ini jika relevan dengan pertanyaan pengguna:
+{$customKnowledge}
+SECTION;
+        }
+
         return implode("\n\n", $sections);
+    }
+
+    /**
+     * Fetch active custom knowledge records added by Admin safely.
+     *
+     * @return array<int, array{id:int,title:string,category:string,keywords:array<int,string>,content:string,emotion:string,priority:int}>
+     */
+    protected function fetchCustomAdminKnowledgeItemsSafe(): array
+    {
+        try {
+            $records = PortalRecord::query()
+                ->where('type', 'chatbot_knowledge')
+                ->where('status', 'Aktif')
+                ->latest()
+                ->get(['id', 'data']);
+
+            if ($records->isEmpty()) {
+                return [];
+            }
+
+            $items = [];
+            foreach ($records as $r) {
+                $d = $r->data ?? [];
+                $title = trim((string) ($d['title'] ?? ''));
+                $content = trim((string) ($d['content'] ?? ''));
+                if ($title === '' || $content === '') {
+                    continue;
+                }
+
+                $rawKeywords = $d['keywords'] ?? [];
+                if (is_string($rawKeywords)) {
+                    $rawKeywords = preg_split('/[,;\n]+/', $rawKeywords) ?: [];
+                }
+                $keywords = [];
+                if (is_array($rawKeywords)) {
+                    foreach ($rawKeywords as $kw) {
+                        if (is_scalar($kw)) {
+                            $clean = mb_strtolower(trim((string) $kw));
+                            if ($clean !== '') {
+                                $keywords[] = $clean;
+                            }
+                        }
+                    }
+                }
+
+                $items[] = [
+                    'id' => (int) $r->id,
+                    'title' => $title,
+                    'category' => trim((string) ($d['category'] ?? 'FAQ Umum')),
+                    'keywords' => $keywords,
+                    'content' => $content,
+                    'emotion' => strtolower(trim((string) ($d['emotion'] ?? 'happy'))),
+                    'priority' => (int) ($d['priority'] ?? 5),
+                ];
+            }
+
+            usort($items, function (array $a, array $b) {
+                if ($b['priority'] !== $a['priority']) {
+                    return $b['priority'] <=> $a['priority'];
+                }
+                return $b['id'] <=> $a['id'];
+            });
+
+            return $items;
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Format active custom admin knowledge entries into prompt context string.
+     */
+    protected function fetchCustomAdminKnowledgeStringSafe(): string
+    {
+        $items = $this->fetchCustomAdminKnowledgeItemsSafe();
+        if (empty($items)) {
+            return '';
+        }
+
+        $lines = [];
+        foreach ($items as $item) {
+            $kwText = ! empty($item['keywords']) ? ' (Kata kunci: ' . implode(', ', $item['keywords']) . ')' : '';
+            $lines[] = "- [{$item['category']}] {$item['title']}{$kwText}: {$item['content']}";
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * Match user query against active custom admin knowledge entries for local fallback engine.
+     */
+    protected function matchCustomAdminKnowledge(string $message): ?array
+    {
+        $items = $this->fetchCustomAdminKnowledgeItemsSafe();
+        if (empty($items)) {
+            return null;
+        }
+
+        $lower = mb_strtolower(trim($message));
+        if ($lower === '') {
+            return null;
+        }
+
+        $stopWords = [
+            'yang', 'dan', 'atau', 'di', 'ke', 'dari', 'untuk', 'pada', 'dengan', 'dalam',
+            'apakah', 'apa', 'bagaimana', 'gimana', 'berapa', 'kapan', 'dimana', 'siapa', 'kenapa',
+            'bisa', 'ada', 'itu', 'ini', 'saya', 'aku', 'kamu', 'kami', 'kita', 'mau', 'ingin',
+            'tanya', 'bertanya', 'info', 'informasi', 'dong', 'ya', 'kak', 'min', 'admin', 'halo',
+            'hai', 'tolong', 'tentang', 'seputar', 'siluet', 'model', 'tala', 'modeling',
+        ];
+
+        $bestScore = 0.0;
+        $bestItem = null;
+
+        foreach ($items as $item) {
+            $score = 0.0;
+            $titleLower = mb_strtolower($item['title']);
+
+            // 1. Exact full title substring match
+            if (mb_strlen($titleLower) >= 5 && str_contains($lower, $titleLower)) {
+                $score += 35.0;
+            }
+
+            // 2. Keyword matching
+            foreach ($item['keywords'] as $kw) {
+                if ($kw === '') {
+                    continue;
+                }
+                if (str_contains($kw, ' ')) {
+                    if (str_contains($lower, $kw)) {
+                        $score += 30.0;
+                    }
+                } else {
+                    if (preg_match('/\b' . preg_quote($kw, '/') . '\b/u', $lower)) {
+                        $score += 18.0;
+                    }
+                }
+            }
+
+            // 3. Significant title word overlap
+            $titleTokens = preg_split('/[^a-z0-9]+/u', $titleLower, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $sigTitleWords = array_values(array_unique(array_filter(
+                $titleTokens,
+                fn (string $w) => mb_strlen($w) >= 3 && ! in_array($w, $stopWords, true)
+            )));
+
+            $matchedSigWords = 0;
+            foreach ($sigTitleWords as $tw) {
+                if (preg_match('/\b' . preg_quote($tw, '/') . '\b/u', $lower)) {
+                    $matchedSigWords++;
+                }
+            }
+
+            if ($matchedSigWords >= 2) {
+                $score += $matchedSigWords * 9.0;
+            } elseif ($matchedSigWords === 1 && count($sigTitleWords) === 1) {
+                $score += 15.0;
+            }
+
+            if ($score >= 14.0) {
+                $score += ($item['priority'] * 0.1);
+                if ($score > $bestScore) {
+                    $bestScore = $score;
+                    $bestItem = $item;
+                }
+            }
+        }
+
+        if ($bestItem === null) {
+            return null;
+        }
+
+        $validEmotions = ['idle', 'happy', 'thinking', 'surprised', 'sad', 'talking'];
+        $emotion = in_array($bestItem['emotion'], $validEmotions, true) ? $bestItem['emotion'] : 'happy';
+
+        return [
+            'reply' => $bestItem['content'],
+            'emotion' => $emotion,
+            'matched_knowledge' => [
+                'id' => $bestItem['id'],
+                'title' => $bestItem['title'],
+                'category' => $bestItem['category'],
+            ],
+        ];
     }
 
     /**
@@ -531,6 +737,12 @@ SECTION;
                 'reply' => "Maaf ya, demi menjaga privasi dan keamanan bersama, data pribadi peserta, riwayat transaksi keuangan, serta data internal sistem bersifat rahasia dan tidak dapat dibagikan. Jika ada pertanyaan seputar program kelas, fasilitas studio, atau pendaftaran publik, aku siap membantu! 🦌✨",
                 'emotion' => 'sad',
             ];
+        }
+
+        // 1b. CUSTOM ADMIN KNOWLEDGE MATCHER (Dynamic admin-managed knowledge)
+        $customMatch = $this->matchCustomAdminKnowledge($message);
+        if ($customMatch !== null) {
+            return $customMatch;
         }
 
         // 2. Greetings

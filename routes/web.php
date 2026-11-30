@@ -119,6 +119,14 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('api/admin')->group
     Route::patch('/payments/{payment}/reject', [App\Http\Controllers\AdminPaymentController::class, 'reject']);
     // Enrollments
     Route::patch('/enrollments/{enrollment}/status', [App\Http\Controllers\AdminEnrollmentController::class, 'updateStatus']);
+    // Chatbot AI Knowledge Base
+    Route::get('/chatbot-knowledge', [App\Http\Controllers\AdminChatbotKnowledgeController::class, 'index']);
+    Route::post('/chatbot-knowledge', [App\Http\Controllers\AdminChatbotKnowledgeController::class, 'store']);
+    Route::post('/chatbot-knowledge/seed', [App\Http\Controllers\AdminChatbotKnowledgeController::class, 'seedDefaults']);
+    Route::post('/chatbot-knowledge/test', [App\Http\Controllers\AdminChatbotKnowledgeController::class, 'testChat']);
+    Route::put('/chatbot-knowledge/{knowledge}', [App\Http\Controllers\AdminChatbotKnowledgeController::class, 'update']);
+    Route::patch('/chatbot-knowledge/{knowledge}/toggle', [App\Http\Controllers\AdminChatbotKnowledgeController::class, 'toggleStatus']);
+    Route::delete('/chatbot-knowledge/{knowledge}', [App\Http\Controllers\AdminChatbotKnowledgeController::class, 'destroy']);
     // Change password
     Route::post('/change-password', [App\Http\Controllers\AuthController::class, 'changePassword']);
 });
@@ -173,6 +181,14 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,superadmin'])->group(fun
 
     Route::get('/runway', function () {
         return view('admin.runway');
+    });
+
+    Route::get('/chatbot-knowledge', function () {
+        return view('admin.chatbot-knowledge');
+    });
+
+    Route::get('/chatbot', function () {
+        return redirect('/admin/chatbot-knowledge');
     });
 
     Route::get('/laporan', function () {
