@@ -49,7 +49,7 @@
                 <ul class="space-y-2 text-xs">
                     <li><a href="{{ url('/') }}" class="hover:text-white transition">Beranda (Home)</a></li>
                     <li><a href="{{ url('/modeling-school') }}" class="hover:text-white transition">Modeling School</a></li>
-                    <li><a href="{{ url('/mentor') }}" class="hover:text-white transition">Mentor Kami</a></li>
+                    <li><a href="{{ url('/mentors') }}" class="hover:text-white transition">Mentor Kami</a></li>
                     <li><a href="{{ url('/about') }}" class="hover:text-white transition">About Us</a></li>
                     <li><a href="{{ url('/contact') }}" class="hover:text-white transition">Contact & Booking</a></li>
                 </ul>

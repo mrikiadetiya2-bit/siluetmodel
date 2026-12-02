@@ -16,7 +16,7 @@
             <a href="{{ url('/men') }}" class="px-2.5 py-1 bg-[#f4f0e8] rounded-md hover:bg-[#e8e2d7] text-[#171513]">Men</a>
             <a href="{{ url('/kids') }}" class="px-2.5 py-1 bg-[#f4f0e8] rounded-md hover:bg-[#e8e2d7] text-[#171513]">Kids</a>
             <a href="{{ url('/modeling-school') }}" class="px-2.5 py-1 bg-[#f4f0e8] rounded-md hover:bg-[#e8e2d7] text-[#171513]">Modeling School</a>
-            <a href="{{ url('/mentor') }}" class="px-2.5 py-1 bg-[#f4f0e8] rounded-md hover:bg-[#e8e2d7] text-[#171513]">Mentor</a>
+            <a href="{{ url('/mentors') }}" class="px-2.5 py-1 bg-[#f4f0e8] rounded-md hover:bg-[#e8e2d7] text-[#171513]">Mentor</a>
         </div>
     </div>
 </div>

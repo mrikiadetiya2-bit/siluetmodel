@@ -3,7 +3,7 @@ import AdminLayout from './AdminLayout.jsx';
 import { Plus, Edit3, Trash2, UserX, CheckCircle2, XCircle, X, Star, Phone, Award } from 'lucide-react';
 import { api, apiErrorMessage } from '../../services/api.js';
 
-const emptyForm = { name: '', title: '', bio: '', specialties: '' };
+const emptyForm = { name: '', title: '', bio: '', specialties: '', email: '', password: '' };
 
 function Toast({ message, type = 'success' }) {
     if (!message) return null;
@@ -67,6 +67,8 @@ export default function AdminMentors() {
             title: mentor.title || '',
             bio: mentor.bio || '',
             specialties: (mentor.specialties || []).join(', '),
+            email: mentor.user?.email || '',
+            password: '',
         });
         setPhotoFile(null);
         setEditing(mentor);
@@ -82,6 +84,8 @@ export default function AdminMentors() {
             payload.append('name', form.name);
             payload.append('title', form.title);
             payload.append('bio', form.bio);
+            if (form.email.trim()) payload.append('email', form.email.trim());
+            if (form.password.trim()) payload.append('password', form.password.trim());
             const specs = form.specialties.split(',').map(s => s.trim()).filter(Boolean);
             specs.forEach(s => payload.append('specialties[]', s));
             if (photoFile) payload.append('photo', photoFile);
@@ -216,7 +220,9 @@ export default function AdminMentors() {
                                 {mentor.bio && (
                                     <p className="text-[11px] text-[#8c827a] mt-2 line-clamp-2 leading-relaxed">{mentor.bio}</p>
                                 )}
-                                <p className="text-[10px] text-[#8c827a] mt-2">{mentor.schedules_count || 0} jadwal kelas</p>
+                                <p className="text-[10px] text-[#8c827a] mt-2">
+                                    {mentor.schedules_count || 0} jadwal kelas · {mentor.user?.email ? `Login: ${mentor.user.email}` : 'Belum ada akun /mentor'}
+                                </p>
 
                                 {/* Actions */}
                                 <div className="flex items-center gap-2 mt-4 pt-4 border-t border-[#f3efe8]">
@@ -282,6 +288,25 @@ export default function AdminMentors() {
                                 <input value={form.specialties} onChange={e => setForm({ ...form, specialties: e.target.value })}
                                     className="w-full bg-[#fbfaf8] border border-[#ded7cb] rounded-xl px-3.5 py-2.5 text-xs text-[#1c1a17] focus:outline-none"
                                     placeholder="Runway, Catwalk, Editorial" />
+                            </div>
+                            <div className="rounded-xl border border-[#e6ddd0] bg-[#faf7f2] p-3.5 space-y-3">
+                                <span className="block text-[11px] font-bold text-[#1c1a17]">Akun Login Portal Mentor (/mentor)</span>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="block text-[11px] font-semibold text-[#1c1a17] mb-1">Email Login Mentor</label>
+                                        <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
+                                            className="w-full bg-white border border-[#ded7cb] rounded-xl px-3 py-2 text-xs text-[#1c1a17] focus:outline-none"
+                                            placeholder="mentor@siluetmodeltala.com" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-semibold text-[#1c1a17] mb-1">
+                                            {editing !== 'new' && editing.user ? 'Password Baru (Opsional)' : 'Password Login'}
+                                        </label>
+                                        <input type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })}
+                                            className="w-full bg-white border border-[#ded7cb] rounded-xl px-3 py-2 text-xs text-[#1c1a17] focus:outline-none"
+                                            placeholder={editing !== 'new' && editing.user ? 'Kosongkan jika tetap' : 'Min. 6 karakter'} />
+                                    </div>
+                                </div>
                             </div>
                             <div>
                                 <label className="block text-xs font-semibold text-[#1c1a17] mb-1">Foto Profil</label>

@@ -33,8 +33,9 @@ class AdminPaymentController extends Controller
             'provider_reference' => $request->string('reference') ?: $payment->provider_reference,
         ]);
 
-        // Update enrollment status to confirmed
+        // Update enrollment status to confirmed & promote user to Member
         $payment->enrollment?->update(['status' => 'confirmed']);
+        $payment->enrollment?->participant?->user?->syncMembershipRole();
 
         return response()->json($payment->refresh()->load(['enrollment.participant.user', 'enrollment.program']));
     }
@@ -47,6 +48,7 @@ class AdminPaymentController extends Controller
 
         $payment->update(['status' => 'rejected']);
         $payment->enrollment?->update(['status' => 'cancelled']);
+        $payment->enrollment?->participant?->user?->syncMembershipRole();
 
         return response()->json($payment->refresh()->load(['enrollment.participant.user', 'enrollment.program']));
     }

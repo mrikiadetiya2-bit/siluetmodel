@@ -1,3 +1,28 @@
+@php
+    $authUser = auth()->user();
+    $canViewMemberSchedule = $authUser && $authUser->isApprovedMember();
+    $portalHref = '/portal/dashboard';
+    $portalLabel = 'Akun Saya';
+    if ($authUser) {
+        if ($authUser->hasAnyRole(['admin', 'superadmin'])) {
+            $portalHref = '/admin/dashboard';
+            $portalLabel = 'Panel Admin';
+        } elseif ($authUser->hasAnyRole(['mentor'])) {
+            $portalHref = '/mentor/program';
+            $portalLabel = 'Portal Mentor';
+        } elseif ($authUser->role === 'alumni') {
+            $portalHref = '/portal/dashboard';
+            $portalLabel = 'Portal Alumni';
+        } elseif ($canViewMemberSchedule) {
+            $portalHref = '/portal/dashboard';
+            $portalLabel = 'Portal Member';
+        } else {
+            $portalHref = '/portal/dashboard';
+            $portalLabel = 'Status Pendaftaran';
+        }
+    }
+@endphp
+
 <!-- ================= NAVBAR (Premium Liquid Glass) ================= -->
 <header id="main-navbar" class="fixed top-0 left-0 right-0 z-50 pointer-events-none pt-4 sm:pt-5 lg:pt-6 px-3 sm:px-6 lg:px-8 transition-all duration-300">
     <div class="liquid-glass-wrapper pointer-events-auto max-w-[1440px] w-[94%] sm:w-[92%] mx-auto relative">
@@ -14,29 +39,41 @@
             </a>
 
             <!-- 2. Middle: Desktop Nav Links -->
-            <nav class="hidden lg:flex min-w-0 flex-1 items-center justify-center space-x-0.5 font-sans-luxury relative z-10 bg-black/[0.025] p-1 rounded-full border border-black/[0.03]">
+            <nav class="hidden lg:flex min-w-0 flex-1 items-center justify-center space-x-0.5 font-sans-luxury relative z-10 bg-black/[0.025] p-1 rounded-full border border-black/[0.03] mx-2">
                 <a href="{{ url('/women') }}" class="nav-pill-item {{ request()->is('women*') ? 'active' : '' }}" data-nav-target="women">Women</a>
                 <a href="{{ url('/men') }}" class="nav-pill-item {{ request()->is('men*') ? 'active' : '' }}" data-nav-target="men">Men</a>
                 <a href="{{ url('/kids') }}" class="nav-pill-item {{ request()->is('kids*') ? 'active' : '' }}" data-nav-target="kids">Kids</a>
                 <a href="{{ url('/') }}" class="nav-pill-item {{ (request()->is('/') || request()->is('home*')) ? 'active' : '' }}" data-nav-target="beranda">Home</a>
                 <a href="{{ url('/highlights') }}" class="nav-pill-item {{ request()->is('highlights*') ? 'active' : '' }}" data-nav-target="highlights">Highlights</a>
                 <a href="{{ url('/modeling-school') }}" class="nav-pill-item {{ (request()->is('modeling*') || request()->is('program*')) ? 'active' : '' }}" data-nav-target="modeling">Modeling School</a>
-                <a href="{{ url('/mentor') }}" class="nav-pill-item {{ request()->is('mentor*') ? 'active' : '' }}" data-nav-target="mentor">Mentor</a>
+                <a href="{{ url('/mentors') }}" class="nav-pill-item {{ request()->is('mentors*') ? 'active' : '' }}" data-nav-target="mentor">Mentor</a>
+                @if($canViewMemberSchedule)
+                    <a href="{{ url('/jadwal-kelas') }}" class="nav-pill-item {{ request()->is('jadwal-kelas*') ? 'active' : '' }}" data-nav-target="jadwal-kelas">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mr-1.5 shrink-0"></span>
+                        Jadwal Kelas
+                    </a>
+                @endif
                 <a href="{{ url('/about') }}" class="nav-pill-item {{ request()->is('about*') ? 'active' : '' }}" data-nav-target="aboutus">About Us</a>
                 <a href="{{ url('/contact') }}" class="nav-pill-item {{ request()->is('contact*') ? 'active' : '' }}" data-nav-target="contact">Contact</a>
             </nav>
 
             <!-- 3. Right: Actions -->
             <div class="flex items-center space-x-2 sm:space-x-3 relative z-10 shrink-0">
-                <!-- Masuk (Desktop) -->
-                <a href="{{ url('/login') }}" class="hidden 2xl:inline-flex items-center justify-center text-[13.5px] font-medium font-sans-luxury text-[#171513] hover:text-[#6e6761] px-3.5 py-1.5 rounded-full hover:bg-white/50 transition duration-200 {{ request()->is('login*') ? 'bg-white/70 font-semibold' : '' }}">
-                    Member Login
-                </a>
+                @guest
+                    <!-- Masuk (Desktop - Khusus Member) -->
+                    <a href="{{ url('/login') }}" class="hidden 2xl:inline-flex items-center justify-center text-[13.5px] font-medium font-sans-luxury text-[#171513] hover:text-[#6e6761] px-3.5 py-1.5 rounded-full hover:bg-white/50 transition duration-200 {{ request()->is('login') ? 'bg-white/70 font-semibold' : '' }}">
+                        Member Login
+                    </a>
 
-                <!-- Daftar Sekarang -->
-                <a href="{{ url('/register') }}" class="hidden 2xl:inline-flex glass-cta-btn font-sans-luxury text-center">
-                    <span>Join Academy</span>
-                </a>
+                    <!-- Daftar Sekarang -->
+                    <a href="{{ url('/register') }}" class="hidden 2xl:inline-flex glass-cta-btn font-sans-luxury text-center">
+                        <span>Join Academy</span>
+                    </a>
+                @else
+                    <a href="{{ url($portalHref) }}" class="hidden 2xl:inline-flex glass-cta-btn font-sans-luxury text-center">
+                        <span>{{ $portalLabel }}</span>
+                    </a>
+                @endguest
 
                 <!-- Mobile Hamburger Toggle -->
                 <button type="button" id="mobile-toggle" class="2xl:hidden glass-icon-btn focus:outline-none">
@@ -75,9 +112,17 @@
                 <a href="{{ url('/modeling-school') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ (request()->is('modeling*') || request()->is('program*')) ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
                     <span>Modeling School</span>
                 </a>
-                <a href="{{ url('/mentor') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ request()->is('mentor*') ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
+                <a href="{{ url('/mentors') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ request()->is('mentors*') ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
                     <span>Mentor</span>
                 </a>
+                @if($canViewMemberSchedule)
+                <a href="{{ url('/jadwal-kelas') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ request()->is('jadwal-kelas*') ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        Jadwal Kelas
+                    </span>
+                </a>
+                @endif
                 <a href="{{ url('/about') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ request()->is('about*') ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
                     <span>About Us</span>
                 </a>
@@ -85,13 +130,24 @@
                     <span>Contact</span>
                 </a>
             </nav>
-            <div class="flex 2xl:hidden items-center justify-between gap-3 {{ request()->is('login*') || request()->is('register*') ? 'pt-4' : '' }}">
-                <a href="{{ url('/login') }}" class="mobile-nav-link flex-1 text-center text-sm font-medium text-[#171513] py-2.5 px-4 rounded-xl border border-white/60 bg-white/50 hover:bg-white/80 transition shadow-xs">
-                    Member Login
-                </a>
-                <a href="{{ url('/register') }}" class="mobile-nav-link flex-1 text-center text-sm font-medium text-white py-2.5 px-4 rounded-xl bg-[#171513] hover:bg-[#2b2723] transition shadow-md">
-                    Join Academy
-                </a>
+            <div class="flex 2xl:hidden items-center justify-between gap-3 pt-4">
+                @guest
+                    <a href="{{ url('/login') }}" class="mobile-nav-link flex-1 text-center text-sm font-medium text-[#171513] py-2.5 px-4 rounded-xl border border-white/60 bg-white/50 hover:bg-white/80 transition shadow-xs">
+                        Member Login
+                    </a>
+                    <a href="{{ url('/register') }}" class="mobile-nav-link flex-1 text-center text-sm font-medium text-white py-2.5 px-4 rounded-xl bg-[#171513] hover:bg-[#2b2723] transition shadow-md">
+                        Join Academy
+                    </a>
+                @else
+                    @if($canViewMemberSchedule)
+                        <a href="{{ url('/jadwal-kelas') }}" class="mobile-nav-link flex-1 text-center text-sm font-medium text-[#171513] py-2.5 px-4 rounded-xl border border-[#ded7cb] bg-white/80 hover:bg-white transition shadow-xs">
+                            Jadwal Kelas
+                        </a>
+                    @endif
+                    <a href="{{ url($portalHref) }}" class="mobile-nav-link flex-1 text-center text-sm font-medium text-white py-2.5 px-4 rounded-xl bg-[#171513] hover:bg-[#2b2723] transition shadow-md">
+                        {{ $portalLabel }}
+                    </a>
+                @endguest
             </div>
         </div>
     </div>

@@ -54,6 +54,7 @@ export default function AdminStudents() {
                 id: `SMT-${student.id}`,
                 name: student.user?.name || 'Peserta',
                 email: student.user?.email || '',
+                role: student.user?.role || 'peserta',
                 phone: student.phone || '—',
                 enrollments: student.enrollments || [],
                 joinDate: student.created_at,
@@ -67,6 +68,19 @@ export default function AdminStudents() {
     };
 
     useEffect(() => { load(); }, []);
+
+    const updateStudentRole = async (rawId, newRole) => {
+        try {
+            await api(`/api/admin/students/${rawId}/role`, {
+                method: 'PATCH',
+                body: JSON.stringify({ role: newRole }),
+            });
+            showToast(`Role akun berhasil diubah menjadi ${newRole.toUpperCase()}!`);
+            await load();
+        } catch (e) {
+            showToast(apiErrorMessage(e), 'error');
+        }
+    };
 
     const updateEnrollmentStatus = async (enrollmentId, newStatus) => {
         setUpdatingEnrollment(enrollmentId);
@@ -164,7 +178,18 @@ export default function AdminStudents() {
                                         {st.name.charAt(0)}
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <span className="block font-semibold text-xs text-[#1c1a17] truncate">{st.name}</span>
+                                        <div className="flex items-center gap-2">
+                                            <span className="block font-semibold text-xs text-[#1c1a17] truncate">{st.name}</span>
+                                            <span className={`text-[9.5px] font-semibold px-2 py-0.5 rounded-full border ${
+                                                st.role === 'alumni'
+                                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                                    : st.role === 'member'
+                                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                      : 'bg-stone-100 text-stone-600 border-stone-200'
+                                            }`}>
+                                                {st.role === 'alumni' ? 'Alumni' : st.role === 'member' ? 'Member' : 'Calon Member'}
+                                            </span>
+                                        </div>
                                         <span className="text-[10px] text-[#8c827a]">{st.id} · {st.email}</span>
                                     </div>
                                     <div className="flex flex-wrap gap-1.5 items-center">
@@ -234,10 +259,24 @@ export default function AdminStudents() {
                                                 })}
                                             </div>
                                         )}
-                                        <div className="mt-3 text-[10px] text-[#8c827a] flex items-center gap-2">
-                                            <span>📞 {st.phone}</span>
-                                            <span>·</span>
-                                            <span>✉️ {st.email}</span>
+                                        <div className="mt-3 pt-3 border-t border-[#ede7dd] text-[10px] text-[#8c827a] flex flex-wrap items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2">
+                                                <span>📞 {st.phone}</span>
+                                                <span>·</span>
+                                                <span>✉️ {st.email}</span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-semibold text-[#1c1a17]">Role Keanggotaan:</span>
+                                                <select
+                                                    value={st.role}
+                                                    onChange={e => updateStudentRole(st.rawId, e.target.value)}
+                                                    className="text-[10.5px] border border-[#ded7cb] bg-white text-[#1c1a17] font-medium rounded-lg px-2.5 py-1 focus:outline-none cursor-pointer"
+                                                >
+                                                    <option value="peserta">Calon Member (Peserta)</option>
+                                                    <option value="member">Member Resmi</option>
+                                                    <option value="alumni">Alumni</option>
+                                                </select>
+                                            </div>
                                         </div>
                                     </div>
                                 )}

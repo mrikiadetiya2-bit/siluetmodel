@@ -693,6 +693,8 @@ SECTION;
             '/kids' => 'Halaman Talenta Anak & Remaja (Kids & Teens)',
             '/highlights' => 'Halaman Dokumentasi & Runway Highlights',
             '/mentor' => 'Halaman Tim Mentor & Pelatih',
+            '/mentors' => 'Halaman Tim Mentor & Pelatih',
+            '/jadwal-kelas' => 'Halaman Jadwal Kelas Member',
             '/contact' => 'Halaman Kontak, Lokasi Studio & Konsultasi Booking',
             '/register' => 'Halaman Formulir Pendaftaran Siswa Baru',
         ];

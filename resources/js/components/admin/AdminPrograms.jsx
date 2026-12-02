@@ -4,7 +4,7 @@ import { Plus, Trash2, X, CheckCircle2 } from 'lucide-react';
 import { programService } from '../../services/programService.js';
 import { api, apiErrorMessage } from '../../services/api.js';
 
-export default function AdminPrograms() {
+export default function AdminPrograms({ portalRole = 'admin' }) {
     const [programCategoryFilter, setProgramCategoryFilter] = useState('Semua');
     const [isAddProgramOpen, setIsAddProgramOpen] = useState(false);
     const [editingProgram, setEditingProgram] = useState(null);
@@ -117,7 +117,7 @@ export default function AdminPrograms() {
     }, [programs, programCategoryFilter, search]);
 
     return (
-        <AdminLayout activeNav="Program Pelatihan" breadcrumb="Program Pelatihan">
+        <AdminLayout activeNav="Program Pelatihan" breadcrumb="Program Pelatihan" portalRole={portalRole}>
             <input aria-label="Cari program" value={search} onChange={event => setSearch(event.target.value)} placeholder="Cari program…" className="w-full rounded-xl border border-[#ede7dd] bg-white px-4 py-3 text-sm" />
             {requestError && <p role="alert" className="text-sm text-red-700">{requestError}</p>}
             {toastMessage && (

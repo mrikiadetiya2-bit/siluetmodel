@@ -29,7 +29,7 @@ const statusBadge = (status) => {
     );
 };
 
-export default function AdminSchedule() {
+export default function AdminSchedule({ portalRole = 'admin' }) {
     const [schedules, setSchedules] = useState([]);
     const [programs, setPrograms] = useState([]);
     const [mentors, setMentors] = useState([]);
@@ -147,7 +147,7 @@ export default function AdminSchedule() {
     const fmt = (dt) => dt ? new Date(dt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 
     return (
-        <AdminLayout activeNav="Jadwal Kelas" breadcrumb="Jadwal Kelas">
+        <AdminLayout activeNav="Jadwal Kelas" breadcrumb="Jadwal Kelas" portalRole={portalRole}>
             <Toast message={toast?.msg} type={toast?.type} />
 
             {/* Header */}

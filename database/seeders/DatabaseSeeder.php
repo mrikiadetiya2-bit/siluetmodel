@@ -97,8 +97,23 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        foreach ($mentorData as $m) {
-            Mentor::firstOrCreate(['name' => $m['name']], $m);
+        foreach ($mentorData as $idx => $m) {
+            $slugEmail = strtolower(explode(' ', $m['name'])[0]) . '@siluetmodeltala.com';
+            $mentorUser = User::firstOrCreate(
+                ['email' => $slugEmail],
+                [
+                    'name' => $m['name'],
+                    'password' => Hash::make(env('MENTOR_PASSWORD', 'mentor123_')),
+                    'role' => 'mentor',
+                ]
+            );
+            if ($mentorUser->role !== 'mentor') {
+                $mentorUser->forceFill(['role' => 'mentor'])->save();
+            }
+            $mentor = Mentor::firstOrCreate(['name' => $m['name']], array_merge($m, ['user_id' => $mentorUser->id]));
+            if (! $mentor->user_id) {
+                $mentor->update(['user_id' => $mentorUser->id]);
+            }
         }
 
         // 4. Testimonials
@@ -269,6 +284,8 @@ class DatabaseSeeder extends Seeder
                     'paid_at' => $payStatus === 'paid' ? Carbon::now()->subDays(14 - $index * 2) : null,
                 ]
             );
+
+            $user->syncMembershipRole();
         }
 
         // 8. Class Schedules

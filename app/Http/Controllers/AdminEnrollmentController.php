@@ -16,6 +16,7 @@ class AdminEnrollmentController extends Controller
         ]);
 
         $enrollment->update($data);
+        $enrollment->participant?->user?->syncMembershipRole();
 
         return response()->json($enrollment->fresh()->load(['participant.user', 'program', 'payment']));
     }
