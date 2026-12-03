@@ -114,7 +114,7 @@ class ProgramApiTest extends TestCase
         $admin = User::factory()->create(['email' => 'admin@example.test', 'password' => bcrypt('password')]);
         $admin->forceFill(['role' => 'admin'])->save();
         $member = User::factory()->create(['email' => 'member@example.test', 'password' => bcrypt('password')]);
-        $member->forceFill(['role' => 'peserta'])->save();
+        $member->forceFill(['role' => 'member'])->save();
 
         $this->postJson('/admin/login', ['email' => $member->email, 'password' => 'password'])->assertForbidden();
         $this->assertGuest();
@@ -124,7 +124,7 @@ class ProgramApiTest extends TestCase
         $this->assertAuthenticatedAs($admin);
 
         auth()->logout();
-        $this->postJson('/login', ['email' => $member->email, 'password' => 'password'])->assertOk()->assertJsonPath('role', 'peserta');
+        $this->postJson('/login', ['email' => $member->email, 'password' => 'password'])->assertOk()->assertJsonPath('role', 'member');
         $this->assertAuthenticatedAs($member);
     }
 

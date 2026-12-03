@@ -49,6 +49,9 @@ class FonnteService
 
         try {
             $response = Http::timeout($timeout)
+                ->withOptions([
+                    'verify' => $this->resolveSslVerifyOption(),
+                ])
                 ->withHeaders([
                     'Authorization' => $token,
                 ])
@@ -198,5 +201,30 @@ class FonnteService
         }
 
         return $digits;
+    }
+
+    /**
+     * Resolve SSL CA bundle path for cURL, falling back to project cacert.pem on Windows PHP.
+     */
+    protected function resolveSslVerifyOption(): bool|string
+    {
+        if (! config('services.fonnte.verify_ssl', true)) {
+            return false;
+        }
+
+        $customBundle = config('services.fonnte.ca_bundle');
+        if (is_string($customBundle) && $customBundle !== '' && file_exists($customBundle)) {
+            return $customBundle;
+        }
+
+        $iniCa = trim((string) (ini_get('curl.cainfo') ?: ini_get('openssl.cafile')));
+        if ($iniCa === '') {
+            $localBundle = storage_path('certs/cacert.pem');
+            if (file_exists($localBundle)) {
+                return $localBundle;
+            }
+        }
+
+        return true;
     }
 }

@@ -7,11 +7,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
-    protected $fillable = ['enrollment_id', 'invoice', 'amount', 'status', 'provider', 'provider_reference', 'paid_at'];
+    protected $fillable = [
+        'enrollment_id',
+        'invoice',
+        'amount',
+        'status',
+        'provider',
+        'provider_reference',
+        'payment_token',
+        'proof_path',
+        'submitted_at',
+        'paid_at',
+    ];
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'paid_at' => 'datetime'];
+        return [
+            'amount' => 'integer',
+            'submitted_at' => 'datetime',
+            'paid_at' => 'datetime',
+        ];
     }
 
     public function enrollment(): BelongsTo

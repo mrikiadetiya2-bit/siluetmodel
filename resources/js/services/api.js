@@ -13,6 +13,7 @@ export async function api(path, options = {}) {
         const error = new Error(data?.message || (response.status === 401 ? 'Silakan login untuk melanjutkan.' : 'Permintaan gagal. Periksa data dan coba lagi.'));
         error.status = response.status;
         error.errors = data?.errors || {};
+        error.data = data || {};
         throw error;
     }
     return data;

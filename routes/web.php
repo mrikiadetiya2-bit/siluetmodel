@@ -113,6 +113,12 @@ Route::post('/mentor/login', [App\Http\Controllers\AuthController::class, 'mento
 // Registrasi Calon Member
 Route::get('/register', fn () => view('pages.register'));
 Route::post('/register', [App\Http\Controllers\AuthController::class, 'register'])->middleware('guest');
+
+// Pembayaran Kelas Khusus Pendaftar yang Disetujui Admin (dari link WhatsApp Fonnte / Login)
+Route::get('/pembayaran-member/{token}', [App\Http\Controllers\MemberPaymentController::class, 'showPage']);
+Route::get('/api/member-payment/{token}', [App\Http\Controllers\MemberPaymentController::class, 'detail']);
+Route::post('/api/member-payment/{token}', [App\Http\Controllers\MemberPaymentController::class, 'submitProof']);
+
 Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth');
 Route::post('/api/logout', [App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth');
 
@@ -139,6 +145,9 @@ Route::middleware(['auth', 'role:peserta,member,alumni,mentor,admin,superadmin']
 Route::middleware(['auth', 'role:admin,superadmin'])->prefix('api/admin')->group(function () {
     Route::get('/reports', [DashboardController::class, 'reports']);
     Route::get('/students', [DashboardController::class, 'students']);
+    Route::patch('/students/{participant}/approve', [DashboardController::class, 'approveStudent']);
+    Route::patch('/students/{participant}/reject', [DashboardController::class, 'rejectStudent']);
+    Route::post('/students/{participant}/resend-wa', [DashboardController::class, 'resendWhatsApp']);
     Route::patch('/students/{participant}/role', [DashboardController::class, 'updateStudentRole']);
     Route::post('/mentors', [App\Http\Controllers\AdminMentorController::class, 'store']);
     Route::put('/mentors/{mentor}', [App\Http\Controllers\AdminMentorController::class, 'update']);

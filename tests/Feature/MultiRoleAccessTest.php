@@ -70,31 +70,35 @@ class MultiRoleAccessTest extends TestCase
             'status' => 'scheduled',
         ]);
 
-        // 1. User registers -> starts as 'peserta' (not yet member)
+        // 1. User registers with full biodata -> stays guest, starts as 'peserta' (pending approval)
         $this->postJson('/register', [
             'name' => 'Siti Calon Member',
+            'age' => 19,
+            'height_cm' => 170,
+            'weight_kg' => 54,
+            'gender' => 'Perempuan',
+            'program_id' => $program->id,
             'email' => 'siti@example.test',
             'phone' => '081234567890',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertCreated();
 
+        $this->assertGuest();
         $user = User::where('email', 'siti@example.test')->firstOrFail();
         $this->assertSame('peserta', $user->role);
 
-        // Before approval: Navbar does NOT show Jadwal Kelas, and /api/member/schedules is forbidden
+        // Before approval & payment: Navbar does NOT show Jadwal Kelas, and /api/member/schedules is forbidden
         $this->actingAs($user)->get('/')->assertOk()->assertDontSee('/jadwal-kelas');
         $this->actingAs($user)->getJson('/api/member/schedules')->assertStatus(403);
         $this->actingAs($user)->get('/jadwal-kelas')->assertRedirect('/portal/dashboard?notice=belum-member');
 
-        // 2. User enrolls in program (creates pending payment)
-        $enrollRes = $this->actingAs($user)->postJson('/api/enrollments', [
-            'program_id' => $program->id,
-        ])->assertCreated();
+        // 2. Admin approves registration & payment is confirmed -> User automatically promoted to 'member'!
+        $participant = $user->participant()->firstOrFail();
+        $approveRes = $this->actingAs($admin)->patchJson("/api/admin/students/{$participant->id}/approve")->assertOk();
+        $paymentId = $approveRes->json('participant.enrollments.0.payment.id');
 
-        $paymentId = $enrollRes->json('payment.id');
-
-        // Still pending admin approval -> still not member
+        // Approved but unpaid -> still not member
         $this->assertFalse($user->fresh()->isApprovedMember());
 
         // 3. Admin confirms payment -> Enrollment becomes 'confirmed' & User automatically promoted to 'member'!

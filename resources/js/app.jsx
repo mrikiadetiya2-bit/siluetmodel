@@ -28,6 +28,7 @@ import AdminReports from './components/admin/AdminReports.jsx';
 import AdminSettings from './components/admin/AdminSettings.jsx';
 import ParticipantDashboard from './components/ParticipantDashboard.jsx';
 import MemberSchedule from './components/MemberSchedule.jsx';
+import MemberPayment from './components/MemberPayment.jsx';
 import FloatingChatbot from './components/chatbot/FloatingChatbot.jsx';
 
 const components = {
@@ -56,6 +57,7 @@ const components = {
     AdminSettings,
     ParticipantDashboard,
     MemberSchedule,
+    MemberPayment,
     FloatingChatbot,
 };
 

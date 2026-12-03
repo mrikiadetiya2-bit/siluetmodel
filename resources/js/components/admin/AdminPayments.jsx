@@ -65,8 +65,11 @@ export default function AdminPayments() {
         if (processing) return;
         setProcessing(payment.id);
         try {
-            await api(`/api/admin/payments/${payment.id}/confirm`, { method: 'PATCH' });
-            showToast(`Pembayaran invoice ${payment.invoice} berhasil dikonfirmasi!`);
+            const res = await api(`/api/admin/payments/${payment.id}/confirm`, { method: 'PATCH' });
+            const waNote = res?.whatsapp?.sent
+                ? 'Notifikasi WA akun Member aktif terkirim via Fonnte!'
+                : 'Akun Member kini aktif.';
+            showToast(`Pembayaran ${payment.invoice} lunas! ${waNote}`);
             await load();
         } catch (e) {
             showToast(apiErrorMessage(e), 'error');
@@ -181,7 +184,19 @@ export default function AdminPayments() {
                                     <td className="p-3 px-4 text-[#68625c]">{payment.enrollment?.program?.title || '—'}</td>
                                     <td className="p-3 px-4 text-[#68625c] text-xs">{payment.created_at ? new Date(payment.created_at).toLocaleDateString('id-ID') : '—'}</td>
                                     <td className="p-3 px-4 font-semibold text-[#1c1a17]">{money(payment.amount)}</td>
-                                    <td className="p-3 px-4">{statusBadge(payment.status)}</td>
+                                    <td className="p-3 px-4">
+                                        {statusBadge(payment.status)}
+                                        {payment.proof_path && (
+                                            <a
+                                                href={`/storage/${payment.proof_path}`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="block mt-1 text-[10.5px] font-semibold text-blue-700 underline"
+                                            >
+                                                Lihat Bukti Transfer ({payment.provider_reference || payment.provider})
+                                            </a>
+                                        )}
+                                    </td>
                                     <td className="p-3 px-4 text-right">
                                         <div className="flex items-center justify-end gap-2">
                                             {payment.status === 'pending' && (

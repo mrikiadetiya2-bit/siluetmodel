@@ -57,6 +57,8 @@ return [
         'endpoint' => env('FONNTE_ENDPOINT', 'https://api.fonnte.com/send'),
         'country_code' => env('FONNTE_COUNTRY_CODE', '62'),
         'timeout' => (int) env('FONNTE_TIMEOUT', 15),
+        'verify_ssl' => filter_var(env('FONNTE_VERIFY_SSL', true), FILTER_VALIDATE_BOOL),
+        'ca_bundle' => env('FONNTE_CA_BUNDLE'),
     ],
 
 ];

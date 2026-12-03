@@ -129,7 +129,14 @@ class GeminiService
             ],
         ];
 
+        $verifySsl = true;
+        $iniCa = trim((string) (ini_get('curl.cainfo') ?: ini_get('openssl.cafile')));
+        if ($iniCa === '' && file_exists(storage_path('certs/cacert.pem'))) {
+            $verifySsl = storage_path('certs/cacert.pem');
+        }
+
         $response = Http::timeout($this->timeout)
+            ->withOptions(['verify' => $verifySsl])
             ->acceptJson()
             ->post($url, $payload);
 
