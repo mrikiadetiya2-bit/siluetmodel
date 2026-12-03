@@ -13,7 +13,7 @@ use RuntimeException;
 
 class PortalRecordController extends Controller
 {
-    private const TYPES = ['testimonial', 'gallery', 'settings', 'contact', 'certificate', 'booking', 'runway'];
+    private const TYPES = ['gallery', 'settings', 'contact', 'certificate', 'booking', 'runway'];
 
     public function __construct(
         private readonly BackgroundRemovalService $backgroundRemoval,
@@ -222,7 +222,7 @@ class PortalRecordController extends Controller
 
     public function publicIndex(string $type): JsonResponse
     {
-        abort_unless(in_array($type, ['testimonial', 'gallery', 'mentor', 'schedule', 'runway'], true), 404);
+        abort_unless(in_array($type, ['gallery', 'mentor', 'schedule', 'runway'], true), 404);
 
         $query = PortalRecord::query()->where('type', $type)->where('status', 'Aktif');
 

@@ -116,61 +116,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 4. Testimonials
-        $testimonials = [
-            [
-                'name' => 'Nadia Putri',
-                'role' => 'Alumni Basic Modeling 2024',
-                'quote' => 'Pelatihannya sangat profesional dan membantu saya lebih percaya diri. Sekarang saya sudah mendapatkan kesempatan untuk ikut fashion show dan photoshoot komersial.',
-                'avatar' => '/images/site/avatar_nadia.png',
-                'rating' => 5,
-                'featuredOnHome' => true,
-                'date' => '14 Jan 2025',
-            ],
-            [
-                'name' => 'Jessica Tania',
-                'role' => 'Alumni Runway & Catwalk 2024',
-                'quote' => 'Kurikulum runway & catwalk di Siluet Model Tala benar-benar mengubah cara saya berjalan dan postur tubuh. Mentornya sangat sabar dan detail dalam memberi evaluasi.',
-                'avatar' => '/images/site/card_commercial.png',
-                'rating' => 5,
-                'featuredOnHome' => true,
-                'date' => '02 Feb 2025',
-            ],
-            [
-                'name' => 'Aura Clarissa',
-                'role' => 'Alumni Advanced Modeling 2023',
-                'quote' => 'Networking yang dibangun Siluet Model Tala sangat membantu karier saya. Setelah lulus, saya langsung terhubung dengan dua agensi fashion ternama di Jakarta.',
-                'avatar' => '/images/site/card_advanced.png',
-                'rating' => 5,
-                'featuredOnHome' => true,
-                'date' => '20 Feb 2025',
-            ],
-            [
-                'name' => 'Adrian Pratama',
-                'role' => 'Alumni Male Modeling 2024',
-                'quote' => 'Kelasnya fokus dan intensif. Dari yang tadinya canggung di depan kamera, kini saya sudah dipercaya menjadi model kampanye fashion pria nasional.',
-                'avatar' => '/images/site/card_basic.png',
-                'rating' => 5,
-                'featuredOnHome' => false,
-                'date' => '05 Mar 2025',
-            ],
-        ];
-
-        foreach ($testimonials as $testi) {
-            PortalRecord::firstOrCreate(
-                [
-                    'type' => 'testimonial',
-                    'data->name' => $testi['name'],
-                ],
-                [
-                    'type' => 'testimonial',
-                    'status' => 'Aktif',
-                    'data' => $testi,
-                ]
-            );
-        }
-
-        // 5. Gallery Records
+        // 4. Gallery Records
         $galleryItems = [
             [
                 'title' => 'Jakarta Fashion Week 2025 Opening Gala',

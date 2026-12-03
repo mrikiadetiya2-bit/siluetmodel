@@ -342,14 +342,7 @@ SECTION;
 {$mentorList}
 SECTION;
 
-        // 5. Testimoni Publik & Pengalaman Alumni
-        $testimonialList = $this->fetchPublicTestimonialsSafe();
-        $sections[] = <<<SECTION
-[TESTIMONI ALUMNI SILUET MODEL TALA]
-{$testimonialList}
-SECTION;
-
-        // 6. Kontak, Lokasi & Tanya Jawab Umum (/contact & FAQ)
+        // 5. Kontak, Lokasi & Tanya Jawab Umum (/contact & FAQ)
         $sections[] = <<<SECTION
 [KONTAK, LOKASI & FAQ PENDAFTARAN (/contact)]
 - Lokasi Studio: Pelaihari, Kabupaten Tanah Laut, Kalimantan Selatan.
@@ -644,41 +637,6 @@ SECTION;
              . "  * M. Fajar Shadiq (Putera Kebudayaan Kalsel 2024, 180 cm) — Sasirangan Heritage Blazer\n"
              . "  * Marwa Al-Zahra (Professional Runway & Commercial Model, 174 cm) — Modern Tailored Cape Blazer\n"
              . "  * Siti Nur Azizah (Wakil IV Galuh Kalimantan Selatan, 168 cm) — Busana Adat Sasirangan Galuh Banjar";
-    }
-
-    /**
-     * Safely fetch public testimonials.
-     */
-    protected function fetchPublicTestimonialsSafe(): string
-    {
-        try {
-            $records = PortalRecord::query()
-                ->where('type', 'testimonial')
-                ->where('status', 'Aktif')
-                ->latest()
-                ->take(4)
-                ->get(['data']);
-
-            if ($records->isNotEmpty()) {
-                $lines = [];
-                foreach ($records as $r) {
-                    $d = $r->data ?? [];
-                    $name = $d['name'] ?? 'Alumni';
-                    $role = $d['role'] ?? 'Alumni';
-                    $quote = $d['quote'] ?? $d['content'] ?? '';
-                    if ($quote) {
-                        $lines[] = "- \"{$quote}\" — {$name} ({$role})";
-                    }
-                }
-                if (!empty($lines)) {
-                    return implode("\n", $lines);
-                }
-            }
-        } catch (\Throwable) {
-            // DB fallback
-        }
-
-        return "- \"Belajar di Siluet Model Tala membentuk postur dan mental saya hingga bisa juara di ajang provinsi.\" — Alumni Siluet Model Tala";
     }
 
     /**

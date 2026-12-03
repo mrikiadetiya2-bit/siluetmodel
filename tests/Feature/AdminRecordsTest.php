@@ -21,39 +21,27 @@ class AdminRecordsTest extends TestCase
         $this->admin = User::factory()->create(['role' => 'admin']);
     }
 
-    public function test_admin_can_crud_testimonials(): void
+    public function test_testimonial_routes_and_backend_are_removed(): void
     {
-        // 1. Create
-        $res = $this->actingAs($this->admin)->postJson('/api/admin/records/testimonial', [
-            'status' => 'Aktif',
-            'data' => [
-                'name' => 'Nadia Putri',
-                'quote' => 'Kelasnya luar biasa!',
-                'role' => 'Alumni',
-                'featuredOnHome' => true,
-            ],
-        ]);
-        $res->assertStatus(201);
-        $recordId = $res->json('id');
+        $this->get('/')->assertStatus(200);
 
-        // 2. List
-        $listRes = $this->actingAs($this->admin)->getJson('/api/admin/records/testimonial');
-        $listRes->assertStatus(200)->assertJsonFragment(['name' => 'Nadia Putri']);
+        $this->actingAs($this->admin)
+            ->get('/admin/testimoni')
+            ->assertStatus(404);
 
-        // 3. Update
-        $upRes = $this->actingAs($this->admin)->putJson("/api/admin/records/{$recordId}", [
-            'status' => 'Draft',
-            'data' => [
-                'name' => 'Nadia Putri Updated',
-                'quote' => 'Kelasnya sangat luar biasa!',
-            ],
-        ]);
-        $upRes->assertStatus(200);
+        $this->actingAs($this->admin)
+            ->getJson('/api/admin/records/testimonial')
+            ->assertStatus(404);
 
-        // 4. Delete
-        $delRes = $this->actingAs($this->admin)->deleteJson("/api/admin/records/{$recordId}");
-        $delRes->assertStatus(200);
-        $this->assertDatabaseMissing('portal_records', ['id' => $recordId]);
+        $this->actingAs($this->admin)
+            ->postJson('/api/admin/records/testimonial', [
+                'status' => 'Aktif',
+                'data' => ['name' => 'Nadia Putri', 'quote' => 'Test'],
+            ])
+            ->assertStatus(404);
+
+        $this->getJson('/api/public/records/testimonial')
+            ->assertStatus(404);
     }
 
     public function test_public_can_submit_contact_and_booking(): void

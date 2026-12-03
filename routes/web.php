@@ -53,14 +53,12 @@ Route::get('/api/public/mentors', [App\Http\Controllers\AdminMentorController::c
 Route::get('/', function () {
     try {
         $programs = App\Models\Program::where('status', 'Aktif')->take(4)->get();
-        $testimonials = App\Models\PortalRecord::where('type', 'testimonial')->where('status', 'Aktif')->latest()->take(6)->get();
         $runwayModels = App\Models\PortalRecord::where('type', 'runway')->where('status', 'Aktif')->latest()->get();
     } catch (\Throwable) {
         $programs = collect();
-        $testimonials = collect();
         $runwayModels = collect();
     }
-    return view('home', compact('programs', 'testimonials', 'runwayModels'));
+    return view('home', compact('programs', 'runwayModels'));
 });
 
 Route::get('/women', fn () => view('pages.women'));
@@ -208,7 +206,6 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,superadmin'])->group(fun
     Route::get('/jadwal', fn () => view('admin.schedule'));
     Route::get('/pembayaran', fn () => view('admin.payments'));
     Route::get('/sertifikat', fn () => view('admin.certificates'));
-    Route::get('/testimoni', fn () => view('admin.testimonials'));
     Route::get('/galeri', fn () => view('admin.gallery'));
     Route::get('/runway', fn () => view('admin.runway'));
     Route::get('/chatbot-knowledge', fn () => view('admin.chatbot-knowledge'));

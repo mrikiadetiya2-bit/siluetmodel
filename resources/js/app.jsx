@@ -20,7 +20,6 @@ import AdminMentors from './components/admin/AdminMentors.jsx';
 import AdminSchedule from './components/admin/AdminSchedule.jsx';
 import AdminPayments from './components/admin/AdminPayments.jsx';
 import AdminCertificates from './components/admin/AdminCertificates.jsx';
-import AdminTestimonials from './components/admin/AdminTestimonials.jsx';
 import AdminGallery from './components/admin/AdminGallery.jsx';
 import AdminRunway from './components/admin/AdminRunway.jsx';
 import AdminChatbotKnowledge from './components/admin/AdminChatbotKnowledge.jsx';
@@ -50,7 +49,6 @@ const components = {
     AdminSchedule,
     AdminPayments,
     AdminCertificates,
-    AdminTestimonials,
     AdminGallery,
     AdminRunway,
     AdminChatbotKnowledge,
