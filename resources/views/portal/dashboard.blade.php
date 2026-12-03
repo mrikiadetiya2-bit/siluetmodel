@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Pendaftaran Saya — Siluet Model Tala')
+@section('title', 'Portal & Profil Member — Siluet Model Tala')
 
 @section('content')
-    <div data-react-component="ParticipantDashboard"></div>
+    <div data-react-component="MemberProfile" class="min-h-screen"></div>
 @endsection

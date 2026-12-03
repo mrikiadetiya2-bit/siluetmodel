@@ -86,13 +86,21 @@ export default function ParticipantDashboard() {
                             Siluet Model Tala
                         </a>
                         {isApprovedMember && (
-                            <a
-                                href="/jadwal-kelas"
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full hover:bg-emerald-100 transition"
-                            >
-                                <Calendar className="w-3.5 h-3.5" />
-                                Jadwal Kelas
-                            </a>
+                            <>
+                                <a
+                                    href="/jadwal-kelas"
+                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full hover:bg-emerald-100 transition"
+                                >
+                                    <Calendar className="w-3.5 h-3.5" />
+                                    Jadwal Kelas
+                                </a>
+                                <a
+                                    href="/profil"
+                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1c1a17] bg-[#f7f5f0] border border-[#e6ddd0] px-3 py-1.5 rounded-full hover:bg-[#ede6dc] transition"
+                                >
+                                    Profil Saya
+                                </a>
+                            </>
                         )}
                     </div>
                     <button

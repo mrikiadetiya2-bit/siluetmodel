@@ -1,7 +1,10 @@
 @php
     $authUser = auth()->user();
     $canViewMemberSchedule = $authUser && $authUser->isApprovedMember();
-    $portalHref = '/portal/dashboard';
+    $memberAvatarUrl = $authUser?->avatar_url;
+    $memberInitial = $authUser ? mb_strtoupper(mb_substr($authUser->name, 0, 1)) : 'M';
+    $isLearnerPortal = $authUser && ! $authUser->hasAnyRole(['admin', 'superadmin', 'mentor']);
+    $portalHref = '/profil';
     $portalLabel = 'Akun Saya';
     if ($authUser) {
         if ($authUser->hasAnyRole(['admin', 'superadmin'])) {
@@ -11,10 +14,10 @@
             $portalHref = '/mentor/program';
             $portalLabel = 'Portal Mentor';
         } elseif ($authUser->role === 'alumni') {
-            $portalHref = '/portal/dashboard';
+            $portalHref = '/profil';
             $portalLabel = 'Portal Alumni';
         } elseif ($canViewMemberSchedule) {
-            $portalHref = '/portal/dashboard';
+            $portalHref = '/profil';
             $portalLabel = 'Portal Member';
         } else {
             $portalHref = '/portal/dashboard';
@@ -52,9 +55,10 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mr-1.5 shrink-0"></span>
                         Jadwal Kelas
                     </a>
+                @else
+                    <a href="{{ url('/about') }}" class="nav-pill-item {{ request()->is('about*') ? 'active' : '' }}" data-nav-target="aboutus">About Us</a>
+                    <a href="{{ url('/contact') }}" class="nav-pill-item {{ request()->is('contact*') ? 'active' : '' }}" data-nav-target="contact">Contact</a>
                 @endif
-                <a href="{{ url('/about') }}" class="nav-pill-item {{ request()->is('about*') ? 'active' : '' }}" data-nav-target="aboutus">About Us</a>
-                <a href="{{ url('/contact') }}" class="nav-pill-item {{ request()->is('contact*') ? 'active' : '' }}" data-nav-target="contact">Contact</a>
             </nav>
 
             <!-- 3. Right: Actions -->
@@ -70,7 +74,14 @@
                         <span>Join Academy</span>
                     </a>
                 @else
-                    <a href="{{ url($portalHref) }}" class="hidden 2xl:inline-flex glass-cta-btn font-sans-luxury text-center">
+                    <a href="{{ url($portalHref) }}" class="hidden 2xl:inline-flex glass-cta-btn font-sans-luxury text-center gap-2">
+                        @if($isLearnerPortal)
+                            @if($memberAvatarUrl)
+                                <img src="{{ $memberAvatarUrl }}" alt="Profil" class="w-5 h-5 rounded-full object-cover border border-white/40 shrink-0" />
+                            @else
+                                <span class="w-5 h-5 rounded-full bg-white/20 text-white text-[10px] font-bold flex items-center justify-center shrink-0">{{ $memberInitial }}</span>
+                            @endif
+                        @endif
                         <span>{{ $portalLabel }}</span>
                     </a>
                 @endguest
@@ -122,13 +133,14 @@
                         Jadwal Kelas
                     </span>
                 </a>
-                @endif
+                @else
                 <a href="{{ url('/about') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ request()->is('about*') ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
                     <span>About Us</span>
                 </a>
                 <a href="{{ url('/contact') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ request()->is('contact*') ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
                     <span>Contact</span>
                 </a>
+                @endif
             </nav>
             <div class="flex 2xl:hidden items-center justify-between gap-3 pt-4">
                 @guest
@@ -144,8 +156,15 @@
                             Jadwal Kelas
                         </a>
                     @endif
-                    <a href="{{ url($portalHref) }}" class="mobile-nav-link flex-1 text-center text-sm font-medium text-white py-2.5 px-4 rounded-xl bg-[#171513] hover:bg-[#2b2723] transition shadow-md">
-                        {{ $portalLabel }}
+                    <a href="{{ url($portalHref) }}" class="mobile-nav-link flex-1 inline-flex items-center justify-center gap-2 text-center text-sm font-medium text-white py-2.5 px-4 rounded-xl bg-[#171513] hover:bg-[#2b2723] transition shadow-md">
+                        @if($isLearnerPortal)
+                            @if($memberAvatarUrl)
+                                <img src="{{ $memberAvatarUrl }}" alt="Profil" class="w-5 h-5 rounded-full object-cover border border-white/40 shrink-0" />
+                            @else
+                                <span class="w-5 h-5 rounded-full bg-white/20 text-white text-[10px] font-bold flex items-center justify-center shrink-0">{{ $memberInitial }}</span>
+                            @endif
+                        @endif
+                        <span>{{ $portalLabel }}</span>
                     </a>
                 @endguest
             </div>

@@ -183,6 +183,20 @@ class FonnteService
     }
 
     /**
+     * Send 6-digit OTP code via Fonnte WhatsApp for forgot/reset password flow.
+     */
+    public function sendPasswordResetOtp(User $user, ?string $phone, string $otp): array
+    {
+        $message = "Halo *{$user->name}*,\n\n"
+            . "Berikut kode OTP untuk mengatur ulang kata sandi akun *Siluet Model Tala* Anda:\n\n"
+            . "Kode OTP: *{$otp}*\n"
+            . "(Berlaku selama 15 menit. Jangan bagikan kode ini kepada siapa pun.)\n\n"
+            . "*Siluet Model Tala Academy*";
+
+        return $this->sendWhatsApp($phone, $message);
+    }
+
+    /**
      * Normalize Indonesian phone numbers to international digits (e.g. 0812xxx -> 62812xxx).
      */
     public function normalizePhone(?string $phone): string

@@ -119,6 +119,19 @@ Route::get('/pembayaran-member/{token}', [App\Http\Controllers\MemberPaymentCont
 Route::get('/api/member-payment/{token}', [App\Http\Controllers\MemberPaymentController::class, 'detail']);
 Route::post('/api/member-payment/{token}', [App\Http\Controllers\MemberPaymentController::class, 'submitProof']);
 
+// Lupa Password Member via WhatsApp Fonnte OTP
+Route::post('/api/forgot-password/request', [App\Http\Controllers\MemberProfileController::class, 'requestForgotPasswordOtp'])->middleware('throttle:6,1');
+Route::post('/api/forgot-password/reset', [App\Http\Controllers\MemberProfileController::class, 'resetForgotPassword'])->middleware('throttle:6,1');
+
+// Halaman & API Profil Member
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profil', [App\Http\Controllers\MemberProfileController::class, 'showPage']);
+    Route::get('/api/profile', [App\Http\Controllers\MemberProfileController::class, 'show']);
+    Route::post('/api/profile', [App\Http\Controllers\MemberProfileController::class, 'update']);
+    Route::post('/api/profile/password/send-otp', [App\Http\Controllers\MemberProfileController::class, 'sendAuthenticatedOtp'])->middleware('throttle:6,1');
+    Route::post('/api/profile/password', [App\Http\Controllers\MemberProfileController::class, 'updatePassword']);
+});
+
 Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth');
 Route::post('/api/logout', [App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth');
 

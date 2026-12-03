@@ -139,10 +139,10 @@ export default function MemberSchedule() {
 
                     <div className="flex flex-wrap items-center gap-3">
                         <a
-                            href="/portal/dashboard"
+                            href="/profil"
                             className="inline-flex items-center gap-2 bg-[#f8f4ec] hover:bg-[#efe8da] border border-[#e6ddd0] text-[#171513] px-5 py-2.5 rounded-full text-xs font-semibold transition"
                         >
-                            <span>Portal Keanggotaan</span>
+                            <span>Portal &amp; Profil Saya</span>
                             <ArrowRight className="w-3.5 h-3.5" />
                         </a>
                     </div>

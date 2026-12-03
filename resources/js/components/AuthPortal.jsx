@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { authService } from '../services/authService.js';
-import { apiErrorMessage } from '../services/api.js';
+import { api, apiErrorMessage } from '../services/api.js';
 import { programService } from '../services/programService.js';
 import {
     Eye,
@@ -25,13 +25,20 @@ export default function AuthPortal({ initialMode = 'login', adminOnly = false, p
     const resolvedPortal = adminOnly ? 'admin' : portalType; // 'member' | 'mentor' | 'admin'
     const isRestrictedPortal = resolvedPortal === 'admin' || resolvedPortal === 'mentor';
 
-    const [mode, setMode] = useState(isRestrictedPortal ? 'login' : initialMode); // 'login' | 'register'
+    const [mode, setMode] = useState(isRestrictedPortal ? 'login' : initialMode); // 'login' | 'register' | 'forgot'
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [statusBox, setStatusBox] = useState(null); // { type: 'success' | 'error', text: string, paymentUrl?: string }
     const [registeredDone, setRegisteredDone] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [programs, setPrograms] = useState([]);
+    const [forgotStep, setForgotStep] = useState(1); // 1 = enter email/phone, 2 = enter OTP + new password
+    const [forgotForm, setForgotForm] = useState({
+        identifier: '',
+        otp: '',
+        password: '',
+        password_confirmation: '',
+    });
 
     const [formData, setFormData] = useState({
         name: '',
@@ -145,6 +152,44 @@ export default function AuthPortal({ initialMode = 'login', adminOnly = false, p
         }
     };
 
+    const handleForgotRequest = async (e) => {
+        e.preventDefault();
+        setSubmitting(true);
+        setStatusBox(null);
+        try {
+            const res = await api('/api/forgot-password/request', {
+                method: 'POST',
+                body: JSON.stringify({ identifier: forgotForm.identifier }),
+            });
+            setForgotStep(2);
+            setStatusBox({ type: 'success', text: res.message });
+        } catch (err) {
+            setStatusBox({ type: 'error', text: apiErrorMessage(err) });
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleForgotReset = async (e) => {
+        e.preventDefault();
+        setSubmitting(true);
+        setStatusBox(null);
+        try {
+            const res = await api('/api/forgot-password/reset', {
+                method: 'POST',
+                body: JSON.stringify(forgotForm),
+            });
+            setMode('login');
+            setForgotStep(1);
+            setForgotForm({ identifier: '', otp: '', password: '', password_confirmation: '' });
+            setStatusBox({ type: 'success', text: res.message });
+        } catch (err) {
+            setStatusBox({ type: 'error', text: apiErrorMessage(err) });
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
     const money = (v) => `Rp ${Number(v || 0).toLocaleString('id-ID')}`;
 
     return (
@@ -228,7 +273,126 @@ export default function AuthPortal({ initialMode = 'login', adminOnly = false, p
                 )}
 
                 {/* Registration Completed Confirmation Screen (NO auto-login) */}
-                {registeredDone ? (
+                {mode === 'forgot' && !isRestrictedPortal ? (
+                    <div className="space-y-4">
+                        <div className="text-center mb-2">
+                            <h2 className="font-serif-luxury text-2xl text-[#171513]">Reset Kata Sandi Member</h2>
+                            <p className="text-xs text-[#6e6761] mt-1">
+                                Kode verifikasi OTP akan dikirim langsung ke WhatsApp Anda via Fonnte.
+                            </p>
+                        </div>
+
+                        {statusBox && (
+                            <div
+                                className={`rounded-2xl p-4 flex items-start gap-3 text-xs ${
+                                    statusBox.type === 'error'
+                                        ? 'bg-red-50 border border-red-200 text-red-800'
+                                        : 'bg-[#eef8f1] border border-[#c4e8cf] text-[#196332]'
+                                }`}
+                            >
+                                {statusBox.type === 'error' ? (
+                                    <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                                ) : (
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                                )}
+                                <span className="font-medium leading-relaxed">{statusBox.text}</span>
+                            </div>
+                        )}
+
+                        {forgotStep === 1 ? (
+                            <form onSubmit={handleForgotRequest} className="space-y-4">
+                                <div>
+                                    <label className="text-[11px] font-semibold text-[#8e857e] uppercase tracking-wider block mb-1">
+                                        Email atau Nomor WhatsApp Terdaftar *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={forgotForm.identifier}
+                                        onChange={(e) => setForgotForm({ ...forgotForm, identifier: e.target.value })}
+                                        placeholder="nama@email.com atau 0812xxxxxxxx"
+                                        className="w-full bg-[#faf8f5] border border-[#ded8cf] rounded-xl px-4 py-2.5 text-xs text-[#171513] focus:outline-none focus:border-[#171513]"
+                                    />
+                                </div>
+                                <button
+                                    type="submit"
+                                    disabled={submitting}
+                                    className="w-full bg-[#171513] hover:bg-[#2b2723] text-white py-3.5 rounded-xl text-xs font-semibold transition shadow-md disabled:opacity-60 cursor-pointer"
+                                >
+                                    {submitting ? 'Mengirim OTP...' : 'Kirim Kode OTP ke WhatsApp'}
+                                </button>
+                            </form>
+                        ) : (
+                            <form onSubmit={handleForgotReset} className="space-y-3.5">
+                                <div>
+                                    <label className="text-[11px] font-semibold text-[#8e857e] uppercase tracking-wider block mb-1">
+                                        Kode OTP 6 Digit *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        required
+                                        maxLength={6}
+                                        value={forgotForm.otp}
+                                        onChange={(e) =>
+                                            setForgotForm({ ...forgotForm, otp: e.target.value.replace(/\D/g, '') })
+                                        }
+                                        placeholder="123456"
+                                        className="w-full bg-[#faf8f5] border border-[#ded8cf] rounded-xl px-4 py-2.5 text-xs font-mono tracking-widest text-[#171513] focus:outline-none focus:border-[#171513]"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[11px] font-semibold text-[#8e857e] uppercase tracking-wider block mb-1">
+                                        Kata Sandi Baru *
+                                    </label>
+                                    <input
+                                        type="password"
+                                        required
+                                        minLength={8}
+                                        value={forgotForm.password}
+                                        onChange={(e) => setForgotForm({ ...forgotForm, password: e.target.value })}
+                                        placeholder="Minimal 8 karakter"
+                                        className="w-full bg-[#faf8f5] border border-[#ded8cf] rounded-xl px-4 py-2.5 text-xs text-[#171513] focus:outline-none focus:border-[#171513]"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[11px] font-semibold text-[#8e857e] uppercase tracking-wider block mb-1">
+                                        Konfirmasi Kata Sandi Baru *
+                                    </label>
+                                    <input
+                                        type="password"
+                                        required
+                                        minLength={8}
+                                        value={forgotForm.password_confirmation}
+                                        onChange={(e) =>
+                                            setForgotForm({ ...forgotForm, password_confirmation: e.target.value })
+                                        }
+                                        placeholder="Ulangi kata sandi baru"
+                                        className="w-full bg-[#faf8f5] border border-[#ded8cf] rounded-xl px-4 py-2.5 text-xs text-[#171513] focus:outline-none focus:border-[#171513]"
+                                    />
+                                </div>
+                                <button
+                                    type="submit"
+                                    disabled={submitting}
+                                    className="w-full bg-[#171513] hover:bg-[#2b2723] text-white py-3.5 rounded-xl text-xs font-semibold transition shadow-md disabled:opacity-60 cursor-pointer"
+                                >
+                                    {submitting ? 'Menyimpan...' : 'Reset Kata Sandi Sekarang'}
+                                </button>
+                            </form>
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setMode('login');
+                                setForgotStep(1);
+                                setStatusBox(null);
+                            }}
+                            className="w-full text-center text-xs font-medium text-[#6e6761] hover:text-[#171513] pt-2 cursor-pointer"
+                        >
+                            &larr; Kembali ke Member Login
+                        </button>
+                    </div>
+                ) : registeredDone ? (
                     <div className="bg-[#eef8f1] border border-[#c4e8cf] rounded-2xl p-6 text-center space-y-3">
                         <CheckCircle2 className="w-11 h-11 text-emerald-600 mx-auto" />
                         <h3 className="font-serif-luxury text-2xl text-[#171513]">
@@ -474,9 +638,24 @@ export default function AuthPortal({ initialMode = 'login', adminOnly = false, p
 
                             {/* Password */}
                             <div>
-                                <label className="text-[11px] font-semibold text-[#8e857e] uppercase tracking-wider block mb-1">
-                                    Kata Sandi (Password) *
-                                </label>
+                                <div className="flex items-center justify-between mb-1">
+                                    <label className="text-[11px] font-semibold text-[#8e857e] uppercase tracking-wider">
+                                        Kata Sandi (Password) *
+                                    </label>
+                                    {mode === 'login' && !isRestrictedPortal && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setMode('forgot');
+                                                setForgotStep(1);
+                                                setStatusBox(null);
+                                            }}
+                                            className="text-[11px] font-medium text-[#6e6761] hover:text-[#171513] underline cursor-pointer"
+                                        >
+                                            Lupa Password?
+                                        </button>
+                                    )}
+                                </div>
                                 <div className="relative">
                                     <Lock className="w-4 h-4 text-[#8e857e] absolute left-3.5 top-1/2 -translate-y-1/2" />
                                     <input
