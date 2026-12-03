@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Siluet Model Tala')
 
@@ -540,61 +540,41 @@
             [
                 'id' => 1,
                 'name' => 'M. Fajar Shadiq',
-                'role' => 'Putera Kebudayaan Kalsel 2024',
-                'category' => 'Pageant & Runway',
-                'lookTitle' => 'Sasirangan Heritage Blazer with Formal Inner',
-                'lookDesc' => 'Blazer batik sasirangan modern tosca laut dipadu kemeja hitam formal dan selendang resmi Putera Kebudayaan Kalsel 2024.',
-                'designer' => 'Siluet Etnik',
+                'age' => '22 Tahun',
                 'height' => '180 cm',
-                'bookingText' => 'Konsultasi Booking Putera Kebudayaan',
+                'experience' => 'Putera Kebudayaan Kalsel 2024, Runway & Cultural Pageant Talent',
                 'image' => asset('images/lineup/model_putera.png'),
             ],
             [
                 'id' => 2,
                 'name' => 'Marwa Al-Zahra',
-                'role' => 'Professional Runway & Commercial Model',
-                'category' => 'Smart Casual & Runway',
-                'lookTitle' => 'Modern Tailored Cape Blazer with Belt Accent',
-                'lookDesc' => 'Busana elegan serba putih aksen jubah modern dipadu hijab navy kontras dan ikat pinggang ramping emas.',
-                'designer' => 'Siluet Signature',
+                'age' => '21 Tahun',
                 'height' => '174 cm',
-                'bookingText' => 'Konsultasi Booking Model Runway',
+                'experience' => 'Professional Runway & Commercial Model, Modest Fashion Showcase Alumni',
                 'image' => asset('images/lineup/model_marwa_full.png'),
             ],
             [
                 'id' => 3,
                 'name' => 'Siti Nur Azizah',
-                'role' => 'Wakil IV Galuh Kalimantan Selatan',
-                'category' => 'Traditional Pageant',
-                'lookTitle' => 'Busana Adat Sasirangan Galuh Banjar',
-                'lookDesc' => 'Kebaya adat Banjar bertabur manik emas dengan kerudung selendang fuchsia bordir keemasan dan rok marun beludru.',
-                'designer' => 'Giri Wangi & Siluet',
+                'age' => '20 Tahun',
                 'height' => '168 cm',
-                'bookingText' => 'Konsultasi Booking Galuh Banjar',
+                'experience' => 'Wakil IV Galuh Kalimantan Selatan, Traditional Pageant & Sasirangan Muse',
                 'image' => asset('images/lineup/model_galuh.png'),
             ],
             [
                 'id' => 4,
                 'name' => 'Rian Pratama',
-                'role' => 'Male Editorial & Fashion Week Alumni',
-                'category' => 'Menswear & Commercial',
-                'lookTitle' => 'Midnight Black Tailored Two-Piece Suit',
-                'lookDesc' => 'Setelan jas pria modern fitted dengan kemeja putih klasik berkancing terbuka dan sepatu pantofel kulit mengkilap.',
-                'designer' => 'Siluet Menswear',
+                'age' => '23 Tahun',
                 'height' => '182 cm',
-                'bookingText' => 'Konsultasi Booking Male Model',
+                'experience' => 'Male Editorial & Fashion Week Alumni, Menswear Brand Lookbook',
                 'image' => asset('images/lineup/model_suit.png'),
             ],
             [
                 'id' => 5,
                 'name' => 'Callysta Aurelia',
-                'role' => 'Kids & Teen Modeling Prodigy',
-                'category' => 'Kids Modeling School',
-                'lookTitle' => 'Pastel Street Chic & Pleated Skirt',
-                'lookDesc' => 'Jaket denim pastel pink dengan turtleneck rajut beige dan rok lipit ivory, dipadukan high-socks dan chunky heels youthful.',
-                'designer' => 'Siluet Kids Wardrobe',
+                'age' => '12 Tahun',
                 'height' => '152 cm',
-                'bookingText' => 'Konsultasi Booking Kids Model',
+                'experience' => 'Kids & Teen Modeling Prodigy, Junior Runway & Youth Commercial',
                 'image' => asset('images/lineup/model_kids.png'),
             ],
         ];
@@ -610,13 +590,9 @@
                 $activeRunwayList[] = [
                     'id' => $record->id,
                     'name' => $d['name'] ?? 'Model Siluet',
-                    'role' => $d['role'] ?? 'Model Siluet Tala',
-                    'category' => $d['category'] ?? 'Runway',
-                    'lookTitle' => $d['lookTitle'] ?? 'Koleksi Busana Siluet',
-                    'lookDesc' => $d['lookDesc'] ?? '',
-                    'designer' => $d['designer'] ?? 'Siluet Signature',
+                    'age' => $d['age'] ?? '-',
                     'height' => $d['height'] ?? '-',
-                    'bookingText' => $d['bookingText'] ?? 'Konsultasi Booking Model',
+                    'experience' => $d['experience'] ?? ($d['role'] ?? '-'),
                     'image' => $img ? asset($img) : asset('images/lineup/model_putera.png'),
                 ];
             }
@@ -682,7 +658,7 @@
                             <!-- Cut-out Model Image (Placed firmly on floor baseline, no floating sticker shadow) -->
                             <img 
                                 src="{{ $m['image'] }}" 
-                                alt="{{ $m['name'] }} - {{ $m['role'] }}" 
+                                alt="{{ $m['name'] }}" 
                                 class="model-img h-[390px] sm:h-[450px] lg:h-[400px] w-auto max-w-none object-contain object-bottom pointer-events-none select-none relative z-10 block"
                                 style="margin-bottom: -5px;"
                                 draggable="false"
@@ -698,41 +674,22 @@
                 <div class="bg-white/65 hover:bg-white/80 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-white/85 shadow-lg shadow-black/[0.04] w-[270px] sm:w-[290px] lg:w-[310px] transition-all duration-300">
                     
                     <!-- Card Top Header -->
-                    <div class="flex items-center justify-between mb-2.5">
-                        <span class="text-[9.5px] uppercase tracking-[0.25em] text-[#8e857e] font-sans-luxury font-bold">
-                            IN THIS LOOK
-                        </span>
-                        <span id="panel-category-badge" class="px-2 py-0.5 rounded-full bg-[#ede5d8]/80 text-[#6e6357] text-[9.5px] font-sans-luxury font-semibold uppercase tracking-wider">
-                            {{ $finalRunwayModels[0]['category'] }}
+                    <div className="flex items-center justify-between mb-2">
+                        <span class="text-[9.5px] uppercase tracking-[0.25em] text-[#8e857e] font-sans-luxury font-bold block mb-2">
+                            VIRTUAL RUNWAY TALENT
                         </span>
                     </div>
 
-                    <!-- Talent Name & Role -->
-                    <h3 id="panel-talent-name" class="font-serif-luxury text-xl sm:text-2xl font-normal text-[#171513] leading-snug mb-0.5 transition-opacity duration-200">
+                    <!-- Talent Name -->
+                    <h3 id="panel-talent-name" class="font-serif-luxury text-xl sm:text-2xl font-normal text-[#171513] leading-snug mb-3 transition-opacity duration-200">
                         {{ $finalRunwayModels[0]['name'] }}
                     </h3>
-                    <p id="panel-talent-role" class="text-[11px] font-sans-luxury text-[#8e857e] font-medium mb-3 transition-opacity duration-200 line-clamp-1">
-                        {{ $finalRunwayModels[0]['role'] }}
-                    </p>
-
-                    <!-- Look Details Box -->
-                    <div class="p-2.5 rounded-xl bg-white/60 border border-[#eee6da]/80 mb-3 space-y-1">
-                        <span class="text-[9px] uppercase tracking-wider text-[#9c9388] font-sans-luxury font-semibold block">
-                            Koleksi / Busana
-                        </span>
-                        <p id="panel-look-title" class="text-[11.5px] font-semibold text-[#171513] font-sans-luxury leading-tight transition-opacity duration-200">
-                            {{ $finalRunwayModels[0]['lookTitle'] }}
-                        </p>
-                        <p id="panel-look-desc" class="text-[10.5px] text-[#6e6761] leading-relaxed font-sans-luxury transition-opacity duration-200 line-clamp-2">
-                            {{ $finalRunwayModels[0]['lookDesc'] }}
-                        </p>
-                    </div>
 
                     <!-- Attribute Chips -->
-                    <div class="grid grid-cols-2 gap-2 mb-3.5 text-[10.5px] font-sans-luxury">
+                    <div class="grid grid-cols-2 gap-2 mb-3 text-[10.5px] font-sans-luxury">
                         <div class="px-2.5 py-1.5 rounded-lg bg-white/60 border border-[#eee6da]/80">
-                            <span class="text-[8.5px] uppercase text-[#9c9388] block">Desainer</span>
-                            <span id="panel-designer" class="font-semibold text-[#171513] truncate block">{{ $finalRunwayModels[0]['designer'] }}</span>
+                            <span class="text-[8.5px] uppercase text-[#9c9388] block">Umur</span>
+                            <span id="panel-age" class="font-semibold text-[#171513] truncate block">{{ $finalRunwayModels[0]['age'] }}</span>
                         </div>
                         <div class="px-2.5 py-1.5 rounded-lg bg-white/60 border border-[#eee6da]/80">
                             <span class="text-[8.5px] uppercase text-[#9c9388] block">Postur</span>
@@ -740,9 +697,19 @@
                         </div>
                     </div>
 
-                    <!-- Action Button -->
-                    <a href="#kontak" id="panel-booking-btn" class="w-full inline-flex items-center justify-center gap-2 bg-[#171513] hover:bg-[#2c2824] text-white py-2.5 px-4 rounded-full text-[11.5px] font-medium font-sans-luxury transition-all duration-300 shadow-sm active:scale-98">
-                        <span id="panel-booking-text">{{ $finalRunwayModels[0]['bookingText'] ?? 'Konsultasi Booking' }}</span>
+                    <!-- Experience & Achievements Box -->
+                    <div class="p-2.5 rounded-xl bg-white/60 border border-[#eee6da]/80 mb-3.5 space-y-1">
+                        <span class="text-[9px] uppercase tracking-wider text-[#9c9388] font-sans-luxury font-semibold block">
+                            Pengalaman &amp; Prestasi
+                        </span>
+                        <p id="panel-experience" class="text-[10.5px] text-[#6e6761] leading-relaxed font-sans-luxury transition-opacity duration-200 line-clamp-3">
+                            {{ $finalRunwayModels[0]['experience'] }}
+                        </p>
+                    </div>
+
+                    <!-- Action Button (Hardcoded Booking CTA) -->
+                    <a href="/contact" id="panel-booking-btn" class="w-full inline-flex items-center justify-center gap-2 bg-[#171513] hover:bg-[#2c2824] text-white py-2.5 px-4 rounded-full text-[11.5px] font-medium font-sans-luxury transition-all duration-300 shadow-sm active:scale-98">
+                        <span>Konsultasi Booking Model</span>
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </a>
 
@@ -775,19 +742,17 @@
         <div class="block md:hidden px-6 mt-4 relative z-20">
             <div class="bg-white/80 backdrop-blur-xl rounded-2xl p-4 border border-white/85 shadow-sm max-w-sm mx-auto">
                 <div class="flex items-center justify-between mb-1.5">
-                    <span id="panel-category-badge-mobile" class="px-2 py-0.5 rounded-full bg-[#ede5d8]/80 text-[#6e6357] text-[9px] font-sans-luxury font-semibold uppercase">
-                        {{ $finalRunwayModels[0]['category'] }}
-                    </span>
+                    <span class="text-[10px] text-[#8e857e]" id="panel-age-mobile">Umur: {{ $finalRunwayModels[0]['age'] }}</span>
                     <span class="text-[10px] text-[#8e857e]" id="panel-height-mobile">{{ $finalRunwayModels[0]['height'] }}</span>
                 </div>
-                <h3 id="panel-talent-name-mobile" class="font-serif-luxury text-lg text-[#171513] leading-snug mb-0.5">
+                <h3 id="panel-talent-name-mobile" class="font-serif-luxury text-lg text-[#171513] leading-snug mb-1">
                     {{ $finalRunwayModels[0]['name'] }}
                 </h3>
-                <p id="panel-look-title-mobile" class="text-[11px] text-[#6e6761] mb-3 font-sans-luxury line-clamp-1">
-                    {{ $finalRunwayModels[0]['lookTitle'] }}
+                <p id="panel-experience-mobile" class="text-[11px] text-[#6e6761] mb-3 font-sans-luxury line-clamp-2">
+                    {{ $finalRunwayModels[0]['experience'] }}
                 </p>
-                <a href="#kontak" class="w-full inline-flex items-center justify-center gap-1.5 bg-[#171513] text-white py-2 px-3 rounded-full text-[11px] font-medium font-sans-luxury">
-                    <span id="panel-booking-text-mobile">{{ $finalRunwayModels[0]['bookingText'] ?? 'Konsultasi Booking' }}</span>
+                <a href="/contact" class="w-full inline-flex items-center justify-center gap-1.5 bg-[#171513] text-white py-2 px-3 rounded-full text-[11px] font-medium font-sans-luxury">
+                    <span>Konsultasi Booking Model</span>
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
             </div>
@@ -1484,22 +1449,16 @@
         const runwayNextBtn = document.getElementById('runway-next-btn');
 
         // Desktop Panel Elements
-        const panelCategoryBadge = document.getElementById('panel-category-badge');
         const panelTalentName = document.getElementById('panel-talent-name');
-        const panelTalentRole = document.getElementById('panel-talent-role');
-        const panelLookTitle = document.getElementById('panel-look-title');
-        const panelLookDesc = document.getElementById('panel-look-desc');
-        const panelDesigner = document.getElementById('panel-designer');
+        const panelAge = document.getElementById('panel-age');
         const panelHeight = document.getElementById('panel-height');
-        const panelBookingBtn = document.getElementById('panel-booking-btn');
-        const panelBookingText = document.getElementById('panel-booking-text');
+        const panelExperience = document.getElementById('panel-experience');
 
         // Mobile Panel Elements
-        const panelCategoryBadgeMobile = document.getElementById('panel-category-badge-mobile');
         const panelTalentNameMobile = document.getElementById('panel-talent-name-mobile');
-        const panelLookTitleMobile = document.getElementById('panel-look-title-mobile');
+        const panelAgeMobile = document.getElementById('panel-age-mobile');
         const panelHeightMobile = document.getElementById('panel-height-mobile');
-        const panelBookingTextMobile = document.getElementById('panel-booking-text-mobile');
+        const panelExperienceMobile = document.getElementById('panel-experience-mobile');
 
         // Physics & Real-Time Drag State (Infinite 3D Circular/Cylindrical Carousel)
         let targetProgress = 0;
@@ -1545,20 +1504,15 @@
 
             // Desktop elements
             if (panelTalentName) panelTalentName.textContent = data.name;
-            if (panelTalentRole) panelTalentRole.textContent = data.role;
-            if (panelCategoryBadge) panelCategoryBadge.textContent = data.category;
-            if (panelLookTitle) panelLookTitle.textContent = data.lookTitle;
-            if (panelLookDesc) panelLookDesc.textContent = data.lookDesc || '';
-            if (panelDesigner) panelDesigner.textContent = data.designer || '-';
+            if (panelAge) panelAge.textContent = data.age || '-';
             if (panelHeight) panelHeight.textContent = data.height || '-';
-            if (panelBookingText) panelBookingText.textContent = data.bookingText || 'Konsultasi Booking Model';
+            if (panelExperience) panelExperience.textContent = data.experience || '-';
 
             // Mobile elements
             if (panelTalentNameMobile) panelTalentNameMobile.textContent = data.name;
-            if (panelCategoryBadgeMobile) panelCategoryBadgeMobile.textContent = data.category;
-            if (panelLookTitleMobile) panelLookTitleMobile.textContent = data.lookTitle;
+            if (panelAgeMobile) panelAgeMobile.textContent = 'Umur: ' + (data.age || '-');
             if (panelHeightMobile) panelHeightMobile.textContent = data.height || '-';
-            if (panelBookingTextMobile) panelBookingTextMobile.textContent = data.bookingText || 'Konsultasi Booking';
+            if (panelExperienceMobile) panelExperienceMobile.textContent = data.experience || '-';
         }
 
         // 2. Pointer Down (Mouse click or touch start)

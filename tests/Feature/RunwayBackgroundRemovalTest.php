@@ -96,17 +96,19 @@ class RunwayBackgroundRemovalTest extends TestCase
                 'original_path' => $tmpOriginal,
                 'data' => [
                     'name' => 'Alya Runway',
-                    'role' => 'Finalis Duta Budaya',
-                    'category' => 'Pageant & Runway',
-                    'lookTitle' => 'Sasirangan Couture Gown',
-                    'lookDesc' => 'Gaun etnik modern.',
-                    'designer' => 'Siluet Signature',
+                    'age' => '21 Tahun',
                     'height' => '174 cm',
-                    'bookingText' => 'Konsultasi Booking Model',
+                    'experience' => 'Finalis Duta Budaya, Runway & Editorial Talent',
                 ],
             ], ['Accept' => 'application/json']);
 
         $storeRes->assertCreated();
+        $storeRes->assertJsonPath('data.age', '21 Tahun');
+        $storeRes->assertJsonPath('data.experience', 'Finalis Duta Budaya, Runway & Editorial Talent');
+        $this->assertArrayNotHasKey('role', $storeRes->json('data'));
+        $this->assertArrayNotHasKey('category', $storeRes->json('data'));
+        $this->assertArrayNotHasKey('lookTitle', $storeRes->json('data'));
+        $this->assertArrayNotHasKey('bookingText', $storeRes->json('data'));
         $savedImage = $storeRes->json('data.image');
         $savedOriginal = $storeRes->json('data.original_image');
 
@@ -149,9 +151,9 @@ class RunwayBackgroundRemovalTest extends TestCase
             'status' => 'Aktif',
             'data' => [
                 'name' => 'Model Awal',
-                'role' => 'Runway',
-                'category' => 'Haute Couture',
-                'lookTitle' => 'Look 1',
+                'age' => '20 Tahun',
+                'height' => '172 cm',
+                'experience' => 'Runway Showcase Alumni',
                 'image' => '/storage/'.$oldCutout,
                 'original_image' => '/storage/'.$oldOriginal,
             ],
@@ -178,9 +180,9 @@ class RunwayBackgroundRemovalTest extends TestCase
                 'original_path' => $newTmpOriginal,
                 'data' => [
                     'name' => 'Model Diperbarui',
-                    'role' => 'Runway Pro',
-                    'category' => 'Haute Couture',
-                    'lookTitle' => 'Look 2',
+                    'age' => '22 Tahun',
+                    'height' => '176 cm',
+                    'experience' => 'Runway Pro & Juara Fashion Week',
                 ],
             ]);
 

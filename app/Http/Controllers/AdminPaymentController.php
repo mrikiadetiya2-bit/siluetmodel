@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Services\FonnteService;
+use App\Services\MemberShowcaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminPaymentController extends Controller
 {
@@ -23,29 +25,40 @@ class AdminPaymentController extends Controller
         return response()->json($query->paginate(min($request->integer('per_page', 50), 200)));
     }
 
-    public function confirm(Request $request, Payment $payment, FonnteService $fonnte): JsonResponse
+    public function confirm(Request $request, Payment $payment, FonnteService $fonnte, MemberShowcaseService $showcase): JsonResponse
     {
         if ($payment->status === 'paid') {
             return response()->json(['message' => 'Pembayaran sudah dikonfirmasi sebelumnya.'], 422);
         }
 
-        $payment->update([
-            'status' => 'paid',
-            'paid_at' => now(),
-            'provider_reference' => $request->string('reference') ?: $payment->provider_reference,
-        ]);
+        $enrollment = DB::transaction(function () use ($request, $payment, $showcase) {
+            $payment->update([
+                'status' => 'paid',
+                'paid_at' => now(),
+                'provider_reference' => $request->string('reference') ?: $payment->provider_reference,
+            ]);
 
-        $enrollment = $payment->enrollment()->with(['participant.user', 'program'])->first();
-        if ($enrollment) {
-            $enrollment->update(['status' => 'confirmed']);
-            if ($enrollment->participant && $enrollment->participant->approval_status !== 'approved') {
-                $enrollment->participant->update([
-                    'approval_status' => 'approved',
-                    'approved_at' => $enrollment->participant->approved_at ?: now(),
-                ]);
+            $enrollment = $payment->enrollment()->with(['participant.user', 'program'])->first();
+            if ($enrollment) {
+                $enrollment->update(['status' => 'confirmed']);
+                if ($enrollment->participant && $enrollment->participant->approval_status !== 'approved') {
+                    $enrollment->participant->update([
+                        'approval_status' => 'approved',
+                        'approved_at' => $enrollment->participant->approved_at ?: now(),
+                    ]);
+                }
+                if ($enrollment->participant?->user) {
+                    $enrollment->participant->user->syncMembershipRole();
+                    $showcase->ensureDraftRecordsForMember(
+                        $enrollment->participant->user,
+                        $enrollment->participant,
+                        $enrollment->program,
+                    );
+                }
             }
-            $enrollment->participant?->user?->syncMembershipRole();
-        }
+
+            return $enrollment;
+        });
 
         $waResult = ['sent' => false, 'status' => 'skipped'];
         if ($enrollment?->participant?->user) {

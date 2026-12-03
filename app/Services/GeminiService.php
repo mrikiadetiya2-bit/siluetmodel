@@ -622,10 +622,10 @@ SECTION;
                 foreach ($records as $r) {
                     $d = $r->data ?? [];
                     $name = $d['name'] ?? 'Model Siluet';
-                    $role = $d['role'] ?? 'Model Runway';
-                    $look = $d['lookTitle'] ?? 'Koleksi Busana';
+                    $age = $d['age'] ?? '-';
                     $height = $d['height'] ?? '-';
-                    $lines[] = "  * {$name} ({$role}, tinggi {$height}) — Membawakan: {$look}";
+                    $experience = $d['experience'] ?? 'Talent Siluet Model Tala';
+                    $lines[] = "  * {$name} (umur {$age}, tinggi {$height}) — {$experience}";
                 }
                 return implode("\n", $lines);
             }
@@ -634,9 +634,9 @@ SECTION;
         }
 
         return "Talenta Panggung Virtual Runway:\n"
-             . "  * M. Fajar Shadiq (Putera Kebudayaan Kalsel 2024, 180 cm) — Sasirangan Heritage Blazer\n"
-             . "  * Marwa Al-Zahra (Professional Runway & Commercial Model, 174 cm) — Modern Tailored Cape Blazer\n"
-             . "  * Siti Nur Azizah (Wakil IV Galuh Kalimantan Selatan, 168 cm) — Busana Adat Sasirangan Galuh Banjar";
+             . "  * M. Fajar Shadiq (22 Tahun, 180 cm) — Putera Kebudayaan Kalsel 2024, Runway & Cultural Pageant Talent\n"
+             . "  * Marwa Al-Zahra (21 Tahun, 174 cm) — Professional Runway & Commercial Model, Modest Fashion Showcase Alumni\n"
+             . "  * Siti Nur Azizah (20 Tahun, 168 cm) — Wakil IV Galuh Kalimantan Selatan, Traditional Pageant & Sasirangan Muse";
     }
 
     /**

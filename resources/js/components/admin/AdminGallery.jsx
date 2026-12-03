@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AdminLayout from './AdminLayout.jsx';
-import { UploadCloud, CheckCircle2, XCircle, Edit3, Trash2, X, Image as ImageIcon } from 'lucide-react';
+import { UploadCloud, CheckCircle2, XCircle, Edit3, Trash2, X, Image as ImageIcon, Eye, EyeOff } from 'lucide-react';
 import { api, apiErrorMessage } from '../../services/api.js';
 
 const CATEGORIES = ['Fashion Show', 'Photoshoot Studio', 'Masterclass', 'Backstage', 'Wisuda Alumni'];
@@ -16,7 +16,7 @@ function Toast({ message, type = 'success' }) {
     );
 }
 
-const emptyForm = { title: '', imageFile: null, currentImage: '', category: CATEGORIES[0], audience: 'Women', age: '', height: '', campaigns: '' };
+const emptyForm = { title: '', imageFile: null, currentImage: '', category: CATEGORIES[0], audience: 'Women', age: '', height: '', campaigns: '', status: 'Aktif' };
 
 export default function AdminGallery() {
     const [galleryFilter, setGalleryFilter] = useState('Semua');
@@ -63,13 +63,28 @@ export default function AdminGallery() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        const hasPhoto = Boolean(form.imageFile || form.currentImage);
         if (!editingItem && !form.imageFile) {
             showToast('Pilih 1 foto terlebih dahulu.', 'error');
             return;
         }
+        if (form.status === 'Aktif' && !hasPhoto) {
+            showToast('Unggah foto terlebih dahulu sebelum mengaktifkan media.', 'error');
+            return;
+        }
         setSubmitting(true);
         try {
-            const data = { ...form, imageFile: undefined, currentImage: undefined, currentImages: undefined, images: undefined, image: undefined, date: undefined };
+            const data = {
+                ...form,
+                id: undefined,
+                status: undefined,
+                imageFile: undefined,
+                currentImage: undefined,
+                currentImages: undefined,
+                images: undefined,
+                image: undefined,
+                date: undefined,
+            };
             data.campaigns = Array.isArray(form.campaigns) ? form.campaigns : form.campaigns.split('\n').map(line => line.trim()).filter(Boolean);
             if (editingItem) {
                 const updateBody = new FormData();
@@ -83,6 +98,7 @@ export default function AdminGallery() {
                 if (form.imageFile) {
                     updateBody.append('image', form.imageFile);
                 }
+                updateBody.append('status', form.status || 'Aktif');
                 updateBody.append('_method', 'PUT');
                 await api(`/api/admin/records/${editingItem.id}`, {
                     method: 'POST',
@@ -99,7 +115,7 @@ export default function AdminGallery() {
                     }
                 });
                 body.append('image', form.imageFile);
-                body.append('status', 'Aktif');
+                body.append('status', form.status || 'Aktif');
                 await api('/api/admin/records/gallery', {
                     method: 'POST',
                     body,
@@ -112,6 +128,25 @@ export default function AdminGallery() {
             showToast(apiErrorMessage(e), 'error');
         } finally {
             setSubmitting(false);
+        }
+    };
+
+    const toggleStatus = async (item) => {
+        const nextStatus = item.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+        const hasPhoto = Boolean(item.images?.[0] || item.image);
+        if (nextStatus === 'Aktif' && !hasPhoto) {
+            showToast('Unggah foto terlebih dahulu melalui Edit sebelum mengaktifkan media.', 'error');
+            return;
+        }
+        try {
+            await api(`/api/admin/records/${item.id}`, {
+                method: 'PUT',
+                body: JSON.stringify({ status: nextStatus }),
+            });
+            showToast(`Status media diubah menjadi ${nextStatus}.`);
+            await load();
+        } catch (e) {
+            showToast(apiErrorMessage(e), 'error');
         }
     };
 
@@ -172,20 +207,26 @@ export default function AdminGallery() {
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     {filtered.map((g) => (
-                        <div key={g.id} className="bg-white rounded-2xl border border-[#ede7dd] overflow-hidden shadow-xs hover:shadow-md transition group">
+                        <div key={g.id} className={`bg-white rounded-2xl border overflow-hidden shadow-xs hover:shadow-md transition group ${g.status === 'Aktif' ? 'border-[#ede7dd]' : 'border-zinc-200 opacity-75'}`}>
                             <div className="relative h-52 overflow-hidden bg-[#eee8dd]">
                                 {(g.images?.[0] || g.image) ? (
                                     <img src={g.images?.[0] || g.image} alt={g.title}
                                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                                         onError={e => { e.target.style.display = 'none'; }} />
                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-[#bba994]">
-                                        <ImageIcon className="w-12 h-12" />
+                                    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#8c827a] px-4 text-center">
+                                        <ImageIcon className="w-10 h-10 text-[#bba994]" />
+                                        <span className="text-[11px] font-medium">Foto belum diinput Admin</span>
                                     </div>
                                 )}
-                                <span className="absolute top-3 left-3 text-[10px] font-semibold bg-black/60 text-white px-2 py-0.5 rounded-md backdrop-blur-xs">
-                                    {g.category} · {g.audience || 'Women'}
-                                </span>
+                                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-xs ${g.status === 'Aktif' ? 'bg-emerald-600/90 text-white' : 'bg-zinc-700/90 text-white'}`}>
+                                        {g.status || 'Aktif'}
+                                    </span>
+                                    <span className="text-[10px] font-semibold bg-black/60 text-white px-2 py-0.5 rounded-md backdrop-blur-xs">
+                                        {g.category} · {g.audience || 'Women'}
+                                    </span>
+                                </div>
                                 {/* Hover Actions */}
                                 <div className="absolute top-3 right-3 flex gap-1.5 opacity-0 group-hover:opacity-100 transition">
                                     <button onClick={() => openEdit(g)}
@@ -198,8 +239,15 @@ export default function AdminGallery() {
                                     </button>
                                 </div>
                             </div>
-                            <div className="p-4">
+                            <div className="p-4 flex items-center justify-between gap-2">
                                 <h4 className="font-semibold text-xs text-[#1c1a17] line-clamp-1">{g.title}</h4>
+                                <button
+                                    type="button"
+                                    onClick={() => toggleStatus(g)}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-medium transition shrink-0 cursor-pointer ${g.status === 'Aktif' ? 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'}`}
+                                >
+                                    {g.status === 'Aktif' ? <><EyeOff className="w-3 h-3" /> Nonaktifkan</> : <><Eye className="w-3 h-3" /> Aktifkan</>}
+                                </button>
                             </div>
                         </div>
                     ))}
@@ -266,6 +314,14 @@ export default function AdminGallery() {
                             <div>
                                 <label className="block text-xs font-semibold text-[#1c1a17] mb-1">Pengalaman & Kampanye (satu per baris)</label>
                                 <textarea rows="3" value={Array.isArray(form.campaigns) ? form.campaigns.join('\n') : form.campaigns} onChange={e => setForm({ ...form, campaigns: e.target.value })} className="w-full bg-[#fbfaf8] border border-[#ded7cb] rounded-xl px-3.5 py-2.5 text-xs focus:outline-none" />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-[#1c1a17] mb-1">Status Tampil</label>
+                                <select value={form.status || 'Aktif'} onChange={e => setForm({ ...form, status: e.target.value })}
+                                    className="w-full bg-[#fbfaf8] border border-[#ded7cb] rounded-xl px-3.5 py-2.5 text-xs focus:outline-none">
+                                    <option value="Aktif">Aktif (Tampil di Publik)</option>
+                                    <option value="Nonaktif">Nonaktif (Disembunyikan)</option>
+                                </select>
                             </div>
                             <div className="pt-3 flex items-center justify-end gap-3">
                                 <button type="button" onClick={closeModal} className="px-4 py-2 text-xs font-medium text-[#78716c]">Batal</button>

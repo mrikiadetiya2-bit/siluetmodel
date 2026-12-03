@@ -164,15 +164,19 @@ class PortalRecordController extends Controller
                 'processed_path' => ['nullable', 'string', 'max:255'],
                 'original_path' => ['nullable', 'string', 'max:255'],
                 'data.name' => ['sometimes', 'required', 'string', 'max:255'],
-                'data.role' => ['sometimes', 'required', 'string', 'max:255'],
-                'data.category' => ['sometimes', 'required', 'string', 'max:100'],
-                'data.lookTitle' => ['sometimes', 'required', 'string', 'max:255'],
-                'data.lookDesc' => ['nullable', 'string'],
-                'data.designer' => ['nullable', 'string', 'max:255'],
+                'data.age' => ['nullable', 'string', 'max:50'],
                 'data.height' => ['nullable', 'string', 'max:50'],
-                'data.bookingText' => ['nullable', 'string', 'max:255'],
+                'data.experience' => ['nullable', 'string', 'max:2000'],
             ]);
             $runwayData = array_merge($record->data ?? [], $request->input('data', []));
+            unset(
+                $runwayData['role'],
+                $runwayData['category'],
+                $runwayData['lookTitle'],
+                $runwayData['lookDesc'],
+                $runwayData['designer'],
+                $runwayData['bookingText'],
+            );
 
             try {
                 if ($request->filled('processed_path')) {
@@ -202,6 +206,16 @@ class PortalRecordController extends Controller
             }
 
             $data['data'] = $runwayData;
+        }
+
+        if (in_array($record->type, ['gallery', 'runway'], true) && ($data['status'] ?? $record->status) === 'Aktif') {
+            $effectiveData = $data['data'] ?? $record->data ?? [];
+            $hasPhoto = ! empty($effectiveData['image']) || ! empty($effectiveData['images'][0]);
+            if (! $hasPhoto) {
+                return response()->json([
+                    'message' => 'Unggah foto terlebih dahulu sebelum mengaktifkan data ini.',
+                ], 422);
+            }
         }
 
         $record->update($data);
@@ -302,14 +316,18 @@ class PortalRecordController extends Controller
                 'processed_path' => ['nullable', 'string', 'max:255'],
                 'original_path' => ['nullable', 'string', 'max:255'],
                 'data.name' => ['required', 'string', 'max:255'],
-                'data.role' => ['required', 'string', 'max:255'],
-                'data.category' => ['required', 'string', 'max:100'],
-                'data.lookTitle' => ['required', 'string', 'max:255'],
-                'data.lookDesc' => ['nullable', 'string'],
-                'data.designer' => ['nullable', 'string', 'max:255'],
+                'data.age' => ['nullable', 'string', 'max:50'],
                 'data.height' => ['nullable', 'string', 'max:50'],
-                'data.bookingText' => ['nullable', 'string', 'max:255'],
+                'data.experience' => ['nullable', 'string', 'max:2000'],
             ]);
+            unset(
+                $data['data']['role'],
+                $data['data']['category'],
+                $data['data']['lookTitle'],
+                $data['data']['lookDesc'],
+                $data['data']['designer'],
+                $data['data']['bookingText'],
+            );
 
             try {
                 if ($request->filled('processed_path')) {

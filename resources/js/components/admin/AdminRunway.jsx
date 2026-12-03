@@ -59,25 +59,11 @@ function Toast({ message, type = 'success' }) {
     );
 }
 
-const CATEGORIES = [
-    'Pageant & Runway',
-    'Smart Casual & Runway',
-    'Traditional Pageant',
-    'Menswear & Commercial',
-    'Kids Modeling School',
-    'Haute Couture',
-    'Editorial Fashion',
-];
-
 const emptyForm = {
     name: '',
-    role: '',
-    category: CATEGORIES[0],
-    lookTitle: '',
-    lookDesc: '',
-    designer: 'Siluet Signature',
+    age: '',
     height: '175 cm',
-    bookingText: 'Konsultasi Booking Model',
+    experience: '',
     image: null,
     currentImage: '',
     originalImage: '',
@@ -106,7 +92,6 @@ export default function AdminRunway() {
 
     // Filters
     const [searchTerm, setSearchTerm] = useState('');
-    const [categoryFilter, setCategoryFilter] = useState('Semua');
     const [statusFilter, setStatusFilter] = useState('Semua');
 
     const showToast = (msg, type = 'success') => {
@@ -172,13 +157,9 @@ export default function AdminRunway() {
         setEditingItem(item);
         setForm({
             name: item.name || '',
-            role: item.role || '',
-            category: item.category || CATEGORIES[0],
-            lookTitle: item.lookTitle || '',
-            lookDesc: item.lookDesc || '',
-            designer: item.designer || '',
+            age: item.age || '',
             height: item.height || '',
-            bookingText: item.bookingText || 'Konsultasi Booking Model',
+            experience: item.experience || item.role || '',
             image: null,
             currentImage: item.image || '',
             originalImage: item.original_image || '',
@@ -302,8 +283,8 @@ export default function AdminRunway() {
             return;
         }
 
-        if (!form.name || !form.role || !form.lookTitle) {
-            showToast('Nama, Peran, dan Judul Busana wajib diisi.', 'error');
+        if (!form.name.trim()) {
+            showToast('Nama Model wajib diisi.', 'error');
             return;
         }
 
@@ -312,17 +293,18 @@ export default function AdminRunway() {
             return;
         }
 
+        if (form.status === 'Aktif' && !(bgResult && bgConfirmed) && !form.currentImage) {
+            showToast('Unggah foto model terlebih dahulu sebelum mengaktifkan di Virtual Runway.', 'error');
+            return;
+        }
+
         setSubmitting(true);
         try {
             const formData = new FormData();
-            formData.append('data[name]', form.name);
-            formData.append('data[role]', form.role);
-            formData.append('data[category]', form.category);
-            formData.append('data[lookTitle]', form.lookTitle);
-            formData.append('data[lookDesc]', form.lookDesc || '');
-            formData.append('data[designer]', form.designer || '');
+            formData.append('data[name]', form.name.trim());
+            formData.append('data[age]', form.age || '');
             formData.append('data[height]', form.height || '');
-            formData.append('data[bookingText]', form.bookingText || 'Konsultasi Booking Model');
+            formData.append('data[experience]', form.experience || '');
             formData.append('status', form.status);
 
             if (bgResult && bgConfirmed) {
@@ -364,19 +346,19 @@ export default function AdminRunway() {
 
     const toggleStatus = async (item) => {
         const newStatus = item.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+        if (newStatus === 'Aktif' && !item.image) {
+            showToast('Unggah foto model terlebih dahulu melalui Edit sebelum mengaktifkan di Virtual Runway.', 'error');
+            return;
+        }
         try {
             await api(`/api/admin/records/${item.id}`, {
                 method: 'PUT',
                 body: JSON.stringify({
                     data: {
                         name: item.name,
-                        role: item.role,
-                        category: item.category,
-                        lookTitle: item.lookTitle,
-                        lookDesc: item.lookDesc,
-                        designer: item.designer,
-                        height: item.height,
-                        bookingText: item.bookingText,
+                        age: item.age || '',
+                        height: item.height || '',
+                        experience: item.experience || item.role || '',
                         image: item.image,
                         ...(item.original_image ? { original_image: item.original_image } : {}),
                     },
@@ -412,20 +394,20 @@ export default function AdminRunway() {
 
     // Filtered models
     const filteredModels = models.filter((m) => {
+        const q = searchTerm.toLowerCase();
         const matchesSearch =
-            (m.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (m.role || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (m.lookTitle || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (m.designer || '').toLowerCase().includes(searchTerm.toLowerCase());
+            (m.name || '').toLowerCase().includes(q) ||
+            (m.age || '').toLowerCase().includes(q) ||
+            (m.height || '').toLowerCase().includes(q) ||
+            (m.experience || '').toLowerCase().includes(q);
 
-        const matchesCat = categoryFilter === 'Semua' || m.category === categoryFilter;
         const matchesStatus = statusFilter === 'Semua' || m.status === statusFilter;
 
-        return matchesSearch && matchesCat && matchesStatus;
+        return matchesSearch && matchesStatus;
     });
 
     const activeCount = models.filter(m => m.status === 'Aktif').length;
-    const uniqueCategories = Array.from(new Set(models.map(m => m.category).filter(Boolean)));
+    const inactiveCount = models.length - activeCount;
 
     return (
         <AdminLayout activeNav="Virtual Runway" breadcrumb="Virtual Runway & Lookbook">
@@ -493,10 +475,10 @@ export default function AdminRunway() {
                     <div className="bg-white rounded-2xl p-5 border border-[#ede7dd] shadow-xs flex items-center justify-between">
                         <div>
                             <span className="text-[11px] font-medium text-[#8c827a] block uppercase tracking-wider">
-                                Variasi Kategori
+                                Model Nonaktif
                             </span>
                             <span className="text-2xl font-serif text-[#1c1a17] mt-1 block">
-                                {uniqueCategories.length} <span className="text-xs font-sans text-[#8c827a] font-normal">Kategori</span>
+                                {inactiveCount} <span className="text-xs font-sans text-[#8c827a] font-normal">Disembunyikan</span>
                             </span>
                         </div>
                         <div className="w-10 h-10 rounded-xl bg-[#f7f5f0] flex items-center justify-center text-[#1c1a17]">
@@ -513,26 +495,12 @@ export default function AdminRunway() {
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            placeholder="Cari nama model, look, gelar, atau desainer..."
+                            placeholder="Cari nama model, umur, postur, atau pengalaman & prestasi..."
                             className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-[#ede7dd] focus:outline-none focus:border-[#1c1a17] bg-[#faf8f5]"
                         />
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
-                        {/* Category Dropdown */}
-                        <div className="relative">
-                            <select
-                                value={categoryFilter}
-                                onChange={(e) => setCategoryFilter(e.target.value)}
-                                className="px-3 py-2 text-xs rounded-xl border border-[#ede7dd] bg-[#faf8f5] text-[#1c1a17] focus:outline-none focus:border-[#1c1a17]"
-                            >
-                                <option value="Semua">Semua Kategori</option>
-                                {CATEGORIES.map(c => (
-                                    <option key={c} value={c}>{c}</option>
-                                ))}
-                            </select>
-                        </div>
-
                         {/* Status Dropdown */}
                         <div className="relative">
                             <select
@@ -559,7 +527,7 @@ export default function AdminRunway() {
                         <Sparkles className="w-10 h-10 text-[#c5baa8] mx-auto mb-3 stroke-1" />
                         <h3 className="font-serif text-lg text-[#1c1a17] mb-1">Belum Ada Model Runway</h3>
                         <p className="text-xs text-[#7d756d] max-w-sm mx-auto mb-4">
-                            {searchTerm || categoryFilter !== 'Semua' || statusFilter !== 'Semua'
+                            {searchTerm || statusFilter !== 'Semua'
                                 ? 'Tidak ada model yang cocok dengan kriteria filter saat ini.'
                                 : 'Mulai tambahkan model panggung pertama Anda untuk tampil di panggung beranda.'}
                         </p>
@@ -600,22 +568,24 @@ export default function AdminRunway() {
                                             </span>
                                         </div>
 
-                                        {/* Category Badge */}
-                                        <div className="absolute top-3.5 right-3.5 z-10">
-                                            <span className="px-2.5 py-1 rounded-full bg-white/80 backdrop-blur-md text-[#6e6357] text-[10px] font-semibold tracking-wide border border-white/80 shadow-2xs">
-                                                {item.category}
-                                            </span>
-                                        </div>
-
                                         {/* Model Image Cutout */}
-                                        <img
-                                            src={item.image}
-                                            alt={item.name}
-                                            className="h-[230px] w-auto max-w-full object-contain object-bottom drop-shadow-md group-hover:scale-105 transition-transform duration-300"
-                                            onError={(e) => {
-                                                e.target.src = '/images/lineup/model_putera.png';
-                                            }}
-                                        />
+                                        {item.image ? (
+                                            <img
+                                                src={item.image}
+                                                alt={item.name}
+                                                className="h-[230px] w-auto max-w-full object-contain object-bottom drop-shadow-md group-hover:scale-105 transition-transform duration-300"
+                                                onError={(e) => {
+                                                    e.target.src = '/images/lineup/model_putera.png';
+                                                }}
+                                            />
+                                        ) : (
+                                            <div className="h-[200px] w-full flex flex-col items-center justify-center gap-2 text-[#8c827a] text-center">
+                                                <div className="w-14 h-14 rounded-2xl bg-white/80 border border-[#ede7dd] flex items-center justify-center">
+                                                    <User className="w-7 h-7 text-[#bba994]" />
+                                                </div>
+                                                <span className="text-xs font-medium text-[#6e6761]">Foto belum diinput Admin</span>
+                                            </div>
+                                        )}
 
                                         {/* Subtle Floor Shadow */}
                                         <div className="absolute bottom-1 w-32 h-3 rounded-full bg-black/25 blur-xs pointer-events-none"></div>
@@ -627,36 +597,28 @@ export default function AdminRunway() {
                                             <h3 className="font-serif text-lg text-[#1c1a17] font-medium leading-snug group-hover:text-black">
                                                 {item.name}
                                             </h3>
-                                            <p className="text-xs text-[#8c827a] font-medium line-clamp-1 mt-0.5">
-                                                {item.role}
-                                            </p>
-                                        </div>
-
-                                        {/* Look info box */}
-                                        <div className="p-3 rounded-2xl bg-[#faf8f5] border border-[#ede7dd] space-y-1">
-                                            <span className="text-[9.5px] uppercase tracking-wider font-semibold text-[#8c827a] block">
-                                                Look &amp; Busana
-                                            </span>
-                                            <p className="text-xs font-semibold text-[#1c1a17] leading-tight line-clamp-1">
-                                                {item.lookTitle}
-                                            </p>
-                                            {item.lookDesc && (
-                                                <p className="text-[11px] text-[#7d756d] line-clamp-2 leading-relaxed">
-                                                    {item.lookDesc}
-                                                </p>
-                                            )}
                                         </div>
 
                                         {/* Meta Attributes */}
                                         <div className="grid grid-cols-2 gap-2 text-[11px]">
                                             <div className="px-2.5 py-1.5 rounded-xl bg-[#faf8f5] border border-[#ede7dd]">
-                                                <span className="text-[9px] uppercase tracking-wider text-[#8c827a] block">Desainer</span>
-                                                <span className="font-medium text-[#1c1a17] truncate block">{item.designer || '-'}</span>
+                                                <span className="text-[9px] uppercase tracking-wider text-[#8c827a] block">Umur</span>
+                                                <span className="font-medium text-[#1c1a17] truncate block">{item.age || '-'}</span>
                                             </div>
                                             <div className="px-2.5 py-1.5 rounded-xl bg-[#faf8f5] border border-[#ede7dd]">
                                                 <span className="text-[9px] uppercase tracking-wider text-[#8c827a] block">Postur</span>
                                                 <span className="font-medium text-[#1c1a17] block">{item.height || '-'}</span>
                                             </div>
+                                        </div>
+
+                                        {/* Experience & Achievements Box */}
+                                        <div className="p-3 rounded-2xl bg-[#faf8f5] border border-[#ede7dd] space-y-1">
+                                            <span className="text-[9.5px] uppercase tracking-wider font-semibold text-[#8c827a] block">
+                                                Pengalaman &amp; Prestasi
+                                            </span>
+                                            <p className="text-[11px] text-[#6e6761] line-clamp-3 leading-relaxed">
+                                                {item.experience || '-'}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -722,7 +684,7 @@ export default function AdminRunway() {
                                     {editingItem ? 'Edit Model Virtual Runway' : 'Tambah Model Virtual Runway'}
                                 </h2>
                                 <p className="text-xs text-[#8c827a] mt-0.5">
-                                    Sesuaikan detail profil, look busana, dan foto model untuk panggung <em>virtual runway</em>.
+                                    Sesuaikan profil, pengalaman &amp; prestasi, dan foto model untuk panggung <em>virtual runway</em>.
                                 </p>
                             </div>
                             <button
@@ -736,7 +698,7 @@ export default function AdminRunway() {
 
                         {/* Modal Form */}
                         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
-                            {/* Grid 2 Column for Basics */}
+                            {/* Grid 2 Column for Name & Status */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-semibold text-[#1c1a17] mb-1.5">
@@ -754,38 +716,6 @@ export default function AdminRunway() {
 
                                 <div>
                                     <label className="block text-xs font-semibold text-[#1c1a17] mb-1.5">
-                                        Gelar / Peran / Role <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={form.role}
-                                        onChange={(e) => setForm({ ...form, role: e.target.value })}
-                                        placeholder="Contoh: Putera Kebudayaan Kalsel 2024"
-                                        className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#ede7dd] focus:outline-none focus:border-[#1c1a17] bg-[#faf8f5]"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Category & Status */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-semibold text-[#1c1a17] mb-1.5">
-                                        Kategori Look <span className="text-red-500">*</span>
-                                    </label>
-                                    <select
-                                        value={form.category}
-                                        onChange={(e) => setForm({ ...form, category: e.target.value })}
-                                        className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#ede7dd] focus:outline-none focus:border-[#1c1a17] bg-[#faf8f5]"
-                                    >
-                                        {CATEGORIES.map((c) => (
-                                            <option key={c} value={c}>{c}</option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-[#1c1a17] mb-1.5">
                                         Status Tampil
                                     </label>
                                     <select
@@ -799,46 +729,17 @@ export default function AdminRunway() {
                                 </div>
                             </div>
 
-                            {/* Look Title */}
-                            <div>
-                                <label className="block text-xs font-semibold text-[#1c1a17] mb-1.5">
-                                    Judul Busana / Look Title <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={form.lookTitle}
-                                    onChange={(e) => setForm({ ...form, lookTitle: e.target.value })}
-                                    placeholder="Contoh: Sasirangan Heritage Blazer with Formal Inner"
-                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#ede7dd] focus:outline-none focus:border-[#1c1a17] bg-[#faf8f5]"
-                                />
-                            </div>
-
-                            {/* Look Description */}
-                            <div>
-                                <label className="block text-xs font-semibold text-[#1c1a17] mb-1.5">
-                                    Deskripsi Koleksi / Busana
-                                </label>
-                                <textarea
-                                    rows="2"
-                                    value={form.lookDesc}
-                                    onChange={(e) => setForm({ ...form, lookDesc: e.target.value })}
-                                    placeholder="Deskripsikan busana, warna, bahan, atau aksen unik..."
-                                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#ede7dd] focus:outline-none focus:border-[#1c1a17] bg-[#faf8f5]"
-                                />
-                            </div>
-
-                            {/* Designer & Height */}
+                            {/* Age & Height */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-semibold text-[#1c1a17] mb-1.5">
-                                        Desainer / Wardrobe
+                                        Umur
                                     </label>
                                     <input
                                         type="text"
-                                        value={form.designer}
-                                        onChange={(e) => setForm({ ...form, designer: e.target.value })}
-                                        placeholder="Contoh: Siluet Etnik / Siluet Signature"
+                                        value={form.age}
+                                        onChange={(e) => setForm({ ...form, age: e.target.value })}
+                                        placeholder="Contoh: 22 Tahun"
                                         className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#ede7dd] focus:outline-none focus:border-[#1c1a17] bg-[#faf8f5]"
                                     />
                                 </div>
@@ -857,16 +758,16 @@ export default function AdminRunway() {
                                 </div>
                             </div>
 
-                            {/* Booking Button Text */}
+                            {/* Experience & Achievements */}
                             <div>
                                 <label className="block text-xs font-semibold text-[#1c1a17] mb-1.5">
-                                    Teks Tombol Aksi (Booking Link)
+                                    Pengalaman &amp; Prestasi
                                 </label>
-                                <input
-                                    type="text"
-                                    value={form.bookingText}
-                                    onChange={(e) => setForm({ ...form, bookingText: e.target.value })}
-                                    placeholder="Contoh: Konsultasi Booking Model"
+                                <textarea
+                                    rows="3"
+                                    value={form.experience}
+                                    onChange={(e) => setForm({ ...form, experience: e.target.value })}
+                                    placeholder="Contoh: Putera Kebudayaan Kalsel 2024, Runway Fashion Week & Commercial Showcase"
                                     className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#ede7dd] focus:outline-none focus:border-[#1c1a17] bg-[#faf8f5]"
                                 />
                             </div>
@@ -1111,7 +1012,7 @@ export default function AdminRunway() {
                                 Hapus Model Runway?
                             </h3>
                             <p className="text-xs text-[#7d756d] mt-1 leading-relaxed">
-                                Anda yakin ingin menghapus <strong>{selectedDelete.name}</strong> ({selectedDelete.lookTitle}) dari Virtual Runway? Data yang dihapus tidak dapat dipulihkan.
+                                Anda yakin ingin menghapus <strong>{selectedDelete.name}</strong> dari Virtual Runway? Data yang dihapus tidak dapat dipulihkan.
                             </p>
                         </div>
 
