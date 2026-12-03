@@ -129,18 +129,25 @@ class PortalRecordController extends Controller
 
         if ($record->type === 'gallery') {
             $request->validate([
-                'images' => ['sometimes', 'array', 'size:3'],
+                'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+                'images' => ['sometimes', 'array', 'max:1'],
                 'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             ]);
             $galleryData = array_merge($record->data ?? [], $request->input('data', []));
+            unset($galleryData['date']);
             $request->validate([
                 'data.title' => ['sometimes', 'required', 'string', 'max:255'],
                 'data.audience' => ['sometimes', 'required', 'in:Man,Women,Kids'],
             ]);
-            if ($request->hasFile('images')) {
-                $oldImages = $record->data['images'] ?? [];
-                $galleryData['images'] = array_map(fn ($file) => '/storage/'.$file->store('gallery', 'public'), $request->file('images'));
-                $galleryData['image'] = $galleryData['images'][0];
+            $uploadedImage = $this->extractSingleGalleryUpload($request);
+            if ($uploadedImage) {
+                $oldImages = array_filter(array_unique(array_merge(
+                    $record->data['images'] ?? [],
+                    isset($record->data['image']) ? [$record->data['image']] : [],
+                )));
+                $storedPath = '/storage/' . $uploadedImage->store('gallery', 'public');
+                $galleryData['image'] = $storedPath;
+                $galleryData['images'] = [$storedPath];
                 foreach ($oldImages as $oldImage) {
                     if (is_string($oldImage) && str_starts_with($oldImage, '/storage/')) {
                         Storage::disk('public')->delete(substr($oldImage, strlen('/storage/')));
@@ -270,19 +277,22 @@ class PortalRecordController extends Controller
 
         if ($type === 'gallery') {
             $request->validate([
-                'images' => ['required', 'array', 'size:3'],
+                'image' => ['required_without:images', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+                'images' => ['required_without:image', 'array', 'size:1'],
                 'images.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
                 'data.title' => ['required', 'string', 'max:255'],
                 'data.category' => ['required', 'string', 'max:100'],
                 'data.audience' => ['required', 'in:Man,Women,Kids'],
-                'data.date' => ['nullable', 'string', 'max:100'],
                 'data.age' => ['nullable', 'integer', 'min:1', 'max:120'],
                 'data.height' => ['nullable', 'string', 'max:50'],
                 'data.campaigns' => ['nullable', 'array', 'max:20'],
                 'data.campaigns.*' => ['string', 'max:255'],
             ]);
-            $data['data']['images'] = array_map(fn ($file) => '/storage/'.$file->store('gallery', 'public'), $request->file('images'));
-            $data['data']['image'] = $data['data']['images'][0];
+            unset($data['data']['date']);
+            $uploadedImage = $this->extractSingleGalleryUpload($request);
+            $storedPath = '/storage/' . $uploadedImage->store('gallery', 'public');
+            $data['data']['image'] = $storedPath;
+            $data['data']['images'] = [$storedPath];
         }
 
         if ($type === 'runway') {
@@ -345,5 +355,20 @@ class PortalRecordController extends Controller
         abort_unless(in_array($type, ['contact', 'booking'], true), 404);
 
         return $this->store($request, $type);
+    }
+
+    private function extractSingleGalleryUpload(Request $request): ?\Illuminate\Http\UploadedFile
+    {
+        if ($request->hasFile('image')) {
+            return $request->file('image');
+        }
+
+        if ($request->hasFile('images')) {
+            $files = $request->file('images');
+
+            return is_array($files) ? ($files[0] ?? null) : $files;
+        }
+
+        return null;
     }
 }

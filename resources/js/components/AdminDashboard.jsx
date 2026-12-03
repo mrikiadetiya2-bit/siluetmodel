@@ -577,14 +577,14 @@ export default function AdminDashboard() {
     // ==========================================
     const [galleryFilter, setGalleryFilter] = useState('Semua');
     const galleryItems = [
-        { id: 'g-1', title: 'Jakarta Fashion Week Runway 2026', category: 'Fashion Show', image: '/images/card_runway.jpg', date: '20 Okt 2026' },
-        { id: 'g-2', title: 'Studio High Fashion Editorial Session', category: 'Photoshoot Studio', image: '/images/hero-model.jpg', date: '18 Okt 2026' },
-        { id: 'g-3', title: 'Couture Posing Masterclass with Aura', category: 'Masterclass', image: '/images/card_advanced.jpg', date: '15 Okt 2026' },
-        { id: 'g-4', title: 'Backstage Makeup & Hair Preparation', category: 'Backstage', image: '/images/bare_shoulders.jpg', date: '12 Okt 2026' },
-        { id: 'g-5', title: 'Commercial TVC Portfolio Day', category: 'Photoshoot Studio', image: '/images/card_commercial.jpg', date: '08 Okt 2026' },
-        { id: 'g-6', title: 'Male Division Tailoring Showcase', category: 'Fashion Show', image: '/images/beige_suit.jpg', date: '04 Okt 2026' },
-        { id: 'g-7', title: 'Graduation Ceremony Batch IV', category: 'Masterclass', image: '/images/about-portrait.jpg', date: '28 Sep 2026' },
-        { id: 'g-8', title: 'Runway Balance & Stride Practice', category: 'Backstage', image: '/images/card_basic.jpg', date: '22 Sep 2026' },
+        { id: 'g-1', title: 'Jakarta Fashion Week Runway 2026', category: 'Fashion Show', image: '/images/card_runway.jpg' },
+        { id: 'g-2', title: 'Studio High Fashion Editorial Session', category: 'Photoshoot Studio', image: '/images/hero-model.jpg' },
+        { id: 'g-3', title: 'Couture Posing Masterclass with Aura', category: 'Masterclass', image: '/images/card_advanced.jpg' },
+        { id: 'g-4', title: 'Backstage Makeup & Hair Preparation', category: 'Backstage', image: '/images/bare_shoulders.jpg' },
+        { id: 'g-5', title: 'Commercial TVC Portfolio Day', category: 'Photoshoot Studio', image: '/images/card_commercial.jpg' },
+        { id: 'g-6', title: 'Male Division Tailoring Showcase', category: 'Fashion Show', image: '/images/beige_suit.jpg' },
+        { id: 'g-7', title: 'Graduation Ceremony Batch IV', category: 'Masterclass', image: '/images/about-portrait.jpg' },
+        { id: 'g-8', title: 'Runway Balance & Stride Practice', category: 'Backstage', image: '/images/card_basic.jpg' },
     ];
 
     // ==========================================
@@ -1897,7 +1897,6 @@ export default function AdminDashboard() {
                                             </div>
                                             <div className="p-4">
                                                 <h4 className="font-semibold text-xs text-[#1c1a17] line-clamp-1">{g.title}</h4>
-                                                <span className="text-[10px] text-[#8c827a] block mt-1">{g.date}</span>
                                             </div>
                                         </div>
                                     ))}

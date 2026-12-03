@@ -123,7 +123,6 @@ class DatabaseSeeder extends Seeder
                 'category' => 'Fashion Show',
                 'designer' => 'Sebastian Gunawan Couture',
                 'image' => '/images/site/card_runway.png',
-                'date' => '15/10/2025',
                 'description' => 'Penampilan runway haute couture alumni Siluet Model Tala di Jakarta Fashion Week.',
             ],
             [
@@ -131,7 +130,6 @@ class DatabaseSeeder extends Seeder
                 'category' => 'Photoshoot Studio',
                 'designer' => 'Biyan Wanaatmadja',
                 'image' => '/images/site/card_basic.png',
-                'date' => '22/09/2025',
                 'description' => 'Sesi pemotretan editorial sampul majalah bersama fotografer mode senior.',
             ],
             [
@@ -139,7 +137,6 @@ class DatabaseSeeder extends Seeder
                 'category' => 'Masterclass',
                 'designer' => 'Siluet Model Tala Academy',
                 'image' => '/images/site/card_advanced.png',
-                'date' => '08/08/2025',
                 'description' => 'Workshop intensif ekspresi mikro kamera studio bersama mentor internasional.',
             ],
             [
@@ -147,7 +144,6 @@ class DatabaseSeeder extends Seeder
                 'category' => 'Wisuda Alumni',
                 'designer' => 'Graduation Class 2025',
                 'image' => '/images/site/card_commercial.png',
-                'date' => '01/07/2025',
                 'description' => 'Momen kelulusan siswa akademi lengkap dengan peragaan busana kelulusan.',
             ],
         ];
@@ -181,60 +177,10 @@ class DatabaseSeeder extends Seeder
             $programs = Program::all();
         }
 
-        // 7. Sample Students & Enrollments
-        $students = [
-            ['name' => 'Nadia Putri', 'email' => 'nadia.putri@gmail.com', 'phone' => '081234567891'],
-            ['name' => 'Jessica Tania', 'email' => 'jessica.tania@gmail.com', 'phone' => '081234567892'],
-            ['name' => 'Aura Clarissa', 'email' => 'aura.clarissa@gmail.com', 'phone' => '081234567893'],
-            ['name' => 'Adrian Pratama', 'email' => 'adrian.pratama@gmail.com', 'phone' => '081234567894'],
-            ['name' => 'Sophia Ardelia', 'email' => 'sophia.ardelia@gmail.com', 'phone' => '081234567895'],
-        ];
-
         $prog1 = $programs->first();
         $prog2 = $programs->skip(1)->first() ?? $prog1;
 
-        foreach ($students as $index => $s) {
-            $user = User::firstOrCreate(
-                ['email' => $s['email']],
-                ['name' => $s['name'], 'password' => Hash::make('password123'), 'role' => 'peserta']
-            );
-
-            $participant = Participant::firstOrCreate(
-                ['user_id' => $user->id],
-                ['phone' => $s['phone']]
-            );
-
-            $programToEnroll = ($index % 2 === 0) ? $prog1 : $prog2;
-
-            $status = $index === 0 ? 'completed' : ($index < 3 ? 'confirmed' : 'pending');
-            $payStatus = $index < 3 ? 'paid' : 'pending';
-
-            $enrollment = Enrollment::firstOrCreate(
-                [
-                    'participant_id' => $participant->id,
-                    'program_id' => $programToEnroll->id,
-                ],
-                [
-                    'status' => $status,
-                    'enrolled_at' => Carbon::now()->subDays(15 - $index * 2),
-                ]
-            );
-
-            Payment::firstOrCreate(
-                ['enrollment_id' => $enrollment->id],
-                [
-                    'invoice' => 'INV-' . Carbon::now()->year . '-' . str_pad($enrollment->id, 4, '0', STR_PAD_LEFT),
-                    'amount' => $programToEnroll->price,
-                    'status' => $payStatus,
-                    'provider' => 'Bank Transfer BCA',
-                    'paid_at' => $payStatus === 'paid' ? Carbon::now()->subDays(14 - $index * 2) : null,
-                ]
-            );
-
-            $user->syncMembershipRole();
-        }
-
-        // 8. Class Schedules
+        // 7. Class Schedules
         $mentor1 = Mentor::first();
         $mentor2 = Mentor::skip(1)->first() ?? $mentor1;
 

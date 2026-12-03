@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Eye, X, Play, Award, Film, Sparkles, ChevronLeft, ChevronRight, Calendar, User } from 'lucide-react';
+import { Eye, X, Play, Award, Film, Sparkles, ChevronLeft, ChevronRight, User } from 'lucide-react';
 
 export default function HighlightsGallery({ audience = null }) {
     const [items, setItems] = useState([]);
@@ -12,15 +12,10 @@ export default function HighlightsGallery({ audience = null }) {
             .then(data => {
                 if (Array.isArray(data)) {
                     const mapped = data.filter(d => !audience || d.data?.audience === audience).map(d => {
-                        const dateStr = d.data?.date ? String(d.data.date) : '';
-                        const yearMatch = dateStr.match(/\b(20\d\d|19\d\d)\b/);
-                        const year = yearMatch ? yearMatch[1] : (dateStr ? dateStr.slice(0, 4) : '2025');
-
                         return {
                             id: `db-${d.id}`,
                             title: d.data?.title || 'Galeri Siluet Tala',
                             category: d.data?.category || 'Fashion Shows',
-                            year,
                             designer: d.data?.designer || 'Siluet Model Tala',
                             models: d.data?.models || 'Alumni & Talent',
                             image: d.data?.image || d.data?.images?.[0] || '/images/card_runway.jpg',
@@ -124,10 +119,7 @@ export default function HighlightsGallery({ audience = null }) {
                         </div>
 
                         <div className="p-6">
-                            <div className="flex items-center gap-2 text-xs text-[#8e857e] mb-2 font-medium">
-                                <Calendar className="w-3.5 h-3.5" />
-                                <span>{item.year}</span>
-                                <span>&bull;</span>
+                            <div className="text-xs text-[#8e857e] mb-2 font-medium">
                                 <span>{item.designer}</span>
                             </div>
                             <h3 className="font-serif-luxury text-xl font-normal text-[#171513] mb-2 group-hover:text-[#bba994] transition">
@@ -182,7 +174,7 @@ export default function HighlightsGallery({ audience = null }) {
                         <div className="w-full md:w-2/5 p-6 md:p-8 flex flex-col justify-between overflow-y-auto bg-white">
                             <div>
                                 <span className="text-[11px] font-semibold text-[#8e857e] tracking-widest uppercase block mb-1">
-                                    {activeItem.category} &bull; {activeItem.year}
+                                    {activeItem.category}
                                 </span>
                                 <h3 className="font-serif-luxury text-2xl text-[#171513] mb-4">
                                     {activeItem.title}

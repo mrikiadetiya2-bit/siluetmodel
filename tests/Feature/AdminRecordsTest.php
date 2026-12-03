@@ -89,22 +89,30 @@ class AdminRecordsTest extends TestCase
         Storage::fake('public');
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $response = $this->actingAs($admin)->post('/api/admin/records/gallery', [
+        // Uploading more than 1 photo should fail validation
+        $invalid = $this->actingAs($admin)->post('/api/admin/records/gallery', [
             'status' => 'Aktif',
-            'data' => ['title' => 'Runway Man', 'category' => 'Fashion Show', 'audience' => 'Man', 'date' => '2026', 'age' => '24', 'height' => '186 cm', 'campaigns' => ['Runway', 'Editorial']],
+            'data' => ['title' => 'Runway Invalid', 'category' => 'Fashion Show', 'audience' => 'Man'],
             'images' => [
                 UploadedFile::fake()->create('runway-1.jpg', 100, 'image/jpeg'),
                 UploadedFile::fake()->create('runway-2.jpg', 100, 'image/jpeg'),
-                UploadedFile::fake()->create('runway-3.jpg', 100, 'image/jpeg'),
             ],
+        ], ['Accept' => 'application/json']);
+        $invalid->assertStatus(422);
+
+        $response = $this->actingAs($admin)->post('/api/admin/records/gallery', [
+            'status' => 'Aktif',
+            'data' => ['title' => 'Runway Man', 'category' => 'Fashion Show', 'audience' => 'Man', 'age' => '24', 'height' => '186 cm', 'campaigns' => ['Runway', 'Editorial']],
+            'image' => UploadedFile::fake()->create('runway-1.jpg', 100, 'image/jpeg'),
         ], ['Accept' => 'application/json']);
 
         $response->assertCreated()->assertJsonPath('data.audience', 'Man');
-        $response->assertJsonCount(3, 'data.images')->assertJsonPath('data.height', '186 cm');
+        $response->assertJsonCount(1, 'data.images')->assertJsonPath('data.height', '186 cm');
         $response->assertJsonPath('data.age', '24');
         $response->assertJsonPath('data.campaigns.0', 'Runway');
+        $this->assertArrayNotHasKey('date', $response->json('data'));
+        $this->assertNotEmpty($response->json('data.image'));
         $this->assertDatabaseHas('portal_records', ['type' => 'gallery', 'status' => 'Aktif']);
-        $this->assertCount(3, $response->json('data.images'));
 
         $this->getJson('/api/public/records/gallery')->assertOk()->assertJsonFragment(['audience' => 'Man']);
     }

@@ -16,7 +16,7 @@ function Toast({ message, type = 'success' }) {
     );
 }
 
-const emptyForm = { title: '', images: [], category: CATEGORIES[0], audience: 'Women', date: '', age: '', height: '', campaigns: '' };
+const emptyForm = { title: '', imageFile: null, currentImage: '', category: CATEGORIES[0], audience: 'Women', age: '', height: '', campaigns: '' };
 
 export default function AdminGallery() {
     const [galleryFilter, setGalleryFilter] = useState('Semua');
@@ -49,13 +49,13 @@ export default function AdminGallery() {
 
     const openAdd = () => {
         setEditingItem(null);
-        setForm({ ...emptyForm, date: new Date().toLocaleDateString('id-ID') });
+        setForm({ ...emptyForm });
         setModalOpen(true);
     };
 
     const openEdit = (item) => {
         setEditingItem(item);
-        setForm({ ...emptyForm, ...item, images: [], currentImages: item.images || [item.image].filter(Boolean), campaigns: Array.isArray(item.campaigns) ? item.campaigns.join('\n') : item.campaigns || '' });
+        setForm({ ...emptyForm, ...item, imageFile: null, currentImage: item.image || item.images?.[0] || '', campaigns: Array.isArray(item.campaigns) ? item.campaigns.join('\n') : item.campaigns || '' });
         setModalOpen(true);
     };
 
@@ -63,19 +63,26 @@ export default function AdminGallery() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if ((!editingItem && form.images.length !== 3) || (form.images.length > 0 && form.images.length !== 3)) {
-            showToast('Pilih tepat 3 foto.', 'error');
+        if (!editingItem && !form.imageFile) {
+            showToast('Pilih 1 foto terlebih dahulu.', 'error');
             return;
         }
         setSubmitting(true);
         try {
-            const data = { ...form, images: undefined, currentImages: undefined };
-            delete data.currentImage;
+            const data = { ...form, imageFile: undefined, currentImage: undefined, currentImages: undefined, images: undefined, image: undefined, date: undefined };
             data.campaigns = Array.isArray(form.campaigns) ? form.campaigns : form.campaigns.split('\n').map(line => line.trim()).filter(Boolean);
             if (editingItem) {
                 const updateBody = new FormData();
-                Object.entries(data).filter(([, value]) => value !== undefined).forEach(([key, value]) => updateBody.append(`data[${key}]`, value));
-                form.images.forEach((image, index) => updateBody.append(`images[${index}]`, image));
+                Object.entries(data).filter(([, value]) => value !== undefined && value !== null).forEach(([key, value]) => {
+                    if (Array.isArray(value)) {
+                        value.forEach((v, idx) => updateBody.append(`data[${key}][${idx}]`, v));
+                    } else {
+                        updateBody.append(`data[${key}]`, value);
+                    }
+                });
+                if (form.imageFile) {
+                    updateBody.append('image', form.imageFile);
+                }
                 updateBody.append('_method', 'PUT');
                 await api(`/api/admin/records/${editingItem.id}`, {
                     method: 'POST',
@@ -84,8 +91,14 @@ export default function AdminGallery() {
                 showToast('Media berhasil diperbarui!');
             } else {
                 const body = new FormData();
-                Object.entries(data).filter(([, value]) => value !== undefined).forEach(([key, value]) => body.append(`data[${key}]`, value));
-                form.images.forEach((image, index) => body.append(`images[${index}]`, image));
+                Object.entries(data).filter(([, value]) => value !== undefined && value !== null).forEach(([key, value]) => {
+                    if (Array.isArray(value)) {
+                        value.forEach((v, idx) => body.append(`data[${key}][${idx}]`, v));
+                    } else {
+                        body.append(`data[${key}]`, value);
+                    }
+                });
+                body.append('image', form.imageFile);
                 body.append('status', 'Aktif');
                 await api('/api/admin/records/gallery', {
                     method: 'POST',
@@ -187,7 +200,6 @@ export default function AdminGallery() {
                             </div>
                             <div className="p-4">
                                 <h4 className="font-semibold text-xs text-[#1c1a17] line-clamp-1">{g.title}</h4>
-                                <span className="text-[10px] text-[#8c827a] block mt-1">{g.date}</span>
                             </div>
                         </div>
                     ))}
@@ -217,16 +229,15 @@ export default function AdminGallery() {
                                     placeholder="Judul foto / album" />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-[#1c1a17] mb-1">Upload 3 Foto {editingItem ? '(kosongkan untuk tetap memakai foto lama)' : '*'}</label>
-                                <input required={!editingItem} type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e => setForm({ ...form, images: Array.from(e.target.files || []) })}
+                                <label className="block text-xs font-semibold text-[#1c1a17] mb-1">Upload Foto {editingItem ? '(kosongkan untuk tetap memakai foto lama)' : '*'}</label>
+                                <input required={!editingItem} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setForm({ ...form, imageFile: e.target.files?.[0] || null })}
                                     className="w-full bg-[#fbfaf8] border border-[#ded7cb] rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
                                     />
-                                <div className="mt-2 grid grid-cols-3 gap-2">
-                                    {(form.images.length ? form.images.map(file => URL.createObjectURL(file)) : form.currentImages || []).map((src, index) =>
-                                        <img key={index} src={src} alt={`Foto ${index + 1}`} className="h-20 w-full object-cover rounded-lg border border-[#ede7dd]" />
-                                    )}
-                                </div>
-                                {form.images.length > 0 && form.images.length !== 3 && <p className="text-xs text-red-600">Pilih tepat 3 foto.</p>}
+                                {(form.imageFile || form.currentImage) && (
+                                    <div className="mt-2">
+                                        <img src={form.imageFile ? URL.createObjectURL(form.imageFile) : form.currentImage} alt="Preview Foto" className="h-32 w-full object-cover rounded-lg border border-[#ede7dd]" />
+                                    </div>
+                                )}
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
@@ -242,12 +253,6 @@ export default function AdminGallery() {
                                         className="w-full bg-[#fbfaf8] border border-[#ded7cb] rounded-xl px-3.5 py-2.5 text-xs focus:outline-none">
                                         {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                                     </select>
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-semibold text-[#1c1a17] mb-1">Tanggal</label>
-                                    <input value={form.date} onChange={e => setForm({ ...form, date: e.target.value })}
-                                        className="w-full bg-[#fbfaf8] border border-[#ded7cb] rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
-                                        placeholder="25 Oktober 2026" />
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
