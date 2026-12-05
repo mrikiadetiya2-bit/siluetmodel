@@ -54,17 +54,20 @@ Route::get('/', function () {
     try {
         $programs = App\Models\Program::where('status', 'Aktif')->take(4)->get();
         $runwayModels = App\Models\PortalRecord::where('type', 'runway')->where('status', 'Aktif')->latest()->get();
+        $newsEvents = App\Models\PortalRecord::where('type', 'news')->where('status', 'Aktif')->latest()->take(6)->get();
     } catch (\Throwable) {
         $programs = collect();
         $runwayModels = collect();
+        $newsEvents = collect();
     }
-    return view('home', compact('programs', 'runwayModels'));
+    return view('home', compact('programs', 'runwayModels', 'newsEvents'));
 });
 
 Route::get('/women', fn () => view('pages.women'));
 Route::get('/men', fn () => view('pages.men'));
 Route::get('/kids', fn () => view('pages.kids'));
-Route::get('/highlights', fn () => view('pages.highlights'));
+Route::get('/news-event', fn () => view('pages.news-event'));
+Route::get('/highlights', fn () => redirect('/news-event'));
 Route::get('/modeling-school', fn () => view('pages.school'));
 Route::get('/program', fn () => redirect('/modeling-school'));
 
@@ -207,6 +210,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin,superadmin'])->group(fun
     Route::get('/pembayaran', fn () => view('admin.payments'));
     Route::get('/sertifikat', fn () => view('admin.certificates'));
     Route::get('/galeri', fn () => view('admin.gallery'));
+    Route::get('/news-event', fn () => view('admin.news-event'));
     Route::get('/runway', fn () => view('admin.runway'));
     Route::get('/chatbot-knowledge', fn () => view('admin.chatbot-knowledge'));
     Route::get('/chatbot', fn () => redirect('/admin/chatbot-knowledge'));

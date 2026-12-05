@@ -47,7 +47,7 @@
                 <a href="{{ url('/men') }}" class="nav-pill-item {{ request()->is('men*') ? 'active' : '' }}" data-nav-target="men">Men</a>
                 <a href="{{ url('/kids') }}" class="nav-pill-item {{ request()->is('kids*') ? 'active' : '' }}" data-nav-target="kids">Kids</a>
                 <a href="{{ url('/') }}" class="nav-pill-item {{ (request()->is('/') || request()->is('home*')) ? 'active' : '' }}" data-nav-target="beranda">Home</a>
-                <a href="{{ url('/highlights') }}" class="nav-pill-item {{ request()->is('highlights*') ? 'active' : '' }}" data-nav-target="highlights">Highlights</a>
+                <a href="{{ url('/news-event') }}" class="nav-pill-item {{ (request()->is('news-event*') || request()->is('highlights*')) ? 'active' : '' }}" data-nav-target="news-event">News &amp; Event</a>
                 <a href="{{ url('/modeling-school') }}" class="nav-pill-item {{ (request()->is('modeling*') || request()->is('program*')) ? 'active' : '' }}" data-nav-target="modeling">Modeling School</a>
                 <a href="{{ url('/mentors') }}" class="nav-pill-item {{ request()->is('mentors*') ? 'active' : '' }}" data-nav-target="mentor">Mentor</a>
                 @if($canViewMemberSchedule)
@@ -117,8 +117,8 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-[#171513]"></span>
                     @endif
                 </a>
-                <a href="{{ url('/highlights') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ request()->is('highlights*') ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
-                    <span>Highlights</span>
+                <a href="{{ url('/news-event') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ (request()->is('news-event*') || request()->is('highlights*')) ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
+                    <span>News &amp; Event</span>
                 </a>
                 <a href="{{ url('/modeling-school') }}" class="mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium {{ (request()->is('modeling*') || request()->is('program*')) ? 'text-[#171513] bg-white/70 font-semibold shadow-xs' : 'text-[#59524c] hover:text-[#171513] hover:bg-white/40' }} transition">
                     <span>Modeling School</span>

@@ -442,7 +442,7 @@
 
                     <!-- Bottom Action Link -->
                     <div class="relative z-10 pt-8 sm:pt-10">
-                        <a href="#highlights" class="inline-flex items-center gap-3 group/link">
+                        <a href="{{ url('/women') }}" class="inline-flex items-center gap-3 group/link">
                             <span class="w-8 h-8 rounded-full bg-[#171513] group-hover/link:bg-[#2c2824] text-white flex items-center justify-center transition shadow-sm">
                                 <svg class="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -478,7 +478,7 @@
 
                     <!-- Bottom Action Link -->
                     <div class="relative z-10 pt-8 sm:pt-10">
-                        <a href="#highlights" class="inline-flex items-center gap-3 group/link">
+                        <a href="#virtual-runway" class="inline-flex items-center gap-3 group/link">
                             <span class="w-8 h-8 rounded-full bg-[#ded6c7] group-hover/link:bg-[#171513] text-[#171513] group-hover/link:text-white flex items-center justify-center transition shadow-2xs">
                                 <svg class="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -1168,149 +1168,161 @@
     </section>
 
 
-    <!-- ================= SPLIT SECTION: TENTANG SILUET MODEL TALA & TESTIMONI ================= -->
-    <section id="tentang" class="py-20 lg:py-24 bg-[#ffffff]">
+    <!-- ================= SECTION: NEWS & EVENT ================= -->
+    @php
+        $defaultNewsEvents = [
+            [
+                'title' => 'Siluet Model Tala Buka Audisi Talent & Runway Showcase 2026',
+                'category' => 'Event',
+                'event_date' => '20 Desember 2026',
+                'location' => 'Pelaihari, Tanah Laut',
+                'summary' => 'Audisi terbuka untuk kategori Women, Men, dan Kids yang ingin tampil di panggung fashion showcase tahunan Siluet Model Tala.',
+                'image' => asset('images/site/card_runway.png'),
+            ],
+            [
+                'title' => 'Kolaborasi Editorial Busana Sasirangan Modern Kalimantan Selatan',
+                'category' => 'News',
+                'event_date' => '05 Desember 2026',
+                'location' => 'Studio Utama Siluet Tala',
+                'summary' => 'Para talent unggulan Siluet Model Tala dipercaya membawakan koleksi sasirangan kontemporer karya desainer lokal.',
+                'image' => asset('images/site/card_advanced.png'),
+            ],
+            [
+                'title' => 'Workshop Beauty Class, Grooming & Confidence Building',
+                'category' => 'Event',
+                'event_date' => '12 Januari 2027',
+                'location' => 'Aula Siluet Academy Pelaihari',
+                'summary' => 'Pelatihan khusus tata rias panggung, etika berbicara di depan publik, dan teknik posing komersial.',
+                'image' => asset('images/site/card_commercial.png'),
+            ],
+        ];
+
+        $formattedNewsEvents = [];
+        if (isset($newsEvents) && $newsEvents->count() > 0) {
+            foreach ($newsEvents as $n) {
+                $d = $n->data ?? [];
+                $img = $d['image'] ?? null;
+                if ($img && !str_starts_with($img, 'http') && !str_starts_with($img, '/')) {
+                    $img = '/' . $img;
+                }
+                $formattedNewsEvents[] = [
+                    'title' => $d['title'] ?? 'News & Event Siluet Model Tala',
+                    'category' => $d['category'] ?? 'News',
+                    'event_date' => $d['event_date'] ?? '',
+                    'location' => $d['location'] ?? '',
+                    'summary' => !empty($d['summary']) ? $d['summary'] : (\Illuminate\Support\Str::limit((string) ($d['content'] ?? ''), 140)),
+                    'image' => $img ? asset(ltrim($img, '/')) : asset('images/site/card_runway.png'),
+                ];
+            }
+        }
+        $finalNewsEvents = !empty($formattedNewsEvents) ? $formattedNewsEvents : $defaultNewsEvents;
+        $featuredNews = $finalNewsEvents[0] ?? null;
+        $secondaryNews = array_slice($finalNewsEvents, 1, 3);
+    @endphp
+    <section id="news-event" class="py-20 lg:py-24 bg-[#ffffff]">
         <div class="max-w-[1360px] mx-auto px-6 lg:px-14">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-                
-                <!-- Left: Tentang Siluet Model Tala (Col 7) -->
-                <div class="lg:col-span-7">
+            <!-- Section Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
                     <span class="text-[11px] uppercase tracking-[0.25em] text-[#8e857e] font-sans-luxury font-medium block mb-3">
-                        T E N T A N G &nbsp; S I L U E T &nbsp; M O D E L &nbsp; T A L A
+                        N E W S &nbsp; &amp; &nbsp; E V E N T
                     </span>
-                    <h2 class="font-serif-luxury text-3xl sm:text-4xl text-[#171513] font-normal leading-tight mb-5">
-                        Membangun Generasi<br>
-                        Model yang Berkelas
+                    <h2 class="font-serif-luxury text-3xl sm:text-4xl text-[#171513] font-normal leading-tight">
+                        Berita &amp; Agenda Terbaru
                     </h2>
-                    <p class="text-[#68625c] text-[13.5px] lg:text-[14px] leading-relaxed max-w-[480px] mb-7 font-sans-luxury">
-                        Siluet Model Tala percaya bahwa setiap individu memiliki potensi untuk tampil percaya diri dan berkarier di dunia modeling. Kami hadir dengan program pelatihan berkualitas, mentor berpengalaman, dan lingkungan yang mendukung perkembangan Anda.
+                    <p class="text-[#68625c] text-[13.5px] lg:text-[14px] leading-relaxed max-w-[520px] mt-3 font-sans-luxury">
+                        Ikuti update kegiatan akademi, kolaborasi editorial, audisi talent baru, dan workshop eksklusif Siluet Model Tala.
                     </p>
-                    
-                    <a href="#tentang-detail" class="inline-flex items-center gap-2.5 bg-[#171513] hover:bg-[#2c2824] text-white px-6 py-3 rounded-[6px] text-[13px] font-medium font-sans-luxury transition group mb-10 shadow-sm">
-                        <span>Lebih Mengenal Kami</span>
-                        <svg class="w-3.5 h-3.5 transform group-hover:translate-x-1 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                        </svg>
-                    </a>
-
-                    <!-- About Image Composition -->
-                    <div class="relative w-full max-w-[540px] aspect-[16/9.5] rounded-3xl overflow-hidden shadow-xl border border-[#ede7dd] bg-[#f4f0e8] select-none group">
-                        
-                        <!-- Photos Layout Grid -->
-                        <div class="absolute inset-0 flex">
-                            <!-- Left Photo: Marwa in Black Blazer -->
-                            <div class="w-[60%] h-full relative overflow-hidden bg-[#ded8cf]">
-                                <img 
-                                    src="{{ asset('images/site/hero_slide_3.png') }}" 
-                                    alt="Siluet Model Tala Talent" 
-                                    class="w-full h-full object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-700"
-                                />
-                                <div class="absolute inset-0 bg-gradient-to-r from-black/10 via-transparent to-transparent pointer-events-none"></div>
-                            </div>
-
-                            <!-- Right Photo: Talent in White Outfit -->
-                            <div class="w-[40%] h-full relative overflow-hidden border-l border-white/50 bg-[#e6e0d5]">
-                                <img 
-                                    src="{{ asset('images/site/hero_slide_1.png') }}" 
-                                    alt="Siluet Model Tala Talent" 
-                                    class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
-                                />
-                                <div class="absolute inset-0 bg-black/5 pointer-events-none"></div>
-                            </div>
-                        </div>
-
-                        <!-- Accent Bar behind Badge -->
-                        <div class="absolute bottom-[4.8rem] sm:bottom-[5.5rem] left-5 sm:left-7 w-12 sm:w-16 h-2 rounded-full bg-[#c5baa8]/80 z-10"></div>
-
-                        <!-- Floating Badge Card: 20+ Tahun Pengalaman -->
-                        <div class="absolute bottom-4 sm:bottom-6 left-6 sm:left-9 z-20 bg-white/95 backdrop-blur-md px-5 py-4 sm:px-6 sm:py-5 rounded-2xl border border-white/90 shadow-xl max-w-[170px] sm:max-w-[200px]">
-                            <div class="font-serif-luxury text-3xl sm:text-4xl font-normal text-[#171513] leading-none mb-1.5 tracking-tight">
-                                20+
-                            </div>
-                            <div class="text-[11px] sm:text-[12px] font-sans-luxury text-[#78716c] font-medium uppercase tracking-wider leading-snug">
-                                Tahun<br>Pengalaman
-                            </div>
-                        </div>
-
-                    </div>
                 </div>
 
-                <!-- Right: Testimoni (Col 5) -->
-                <div class="lg:col-span-5 pt-4 lg:pt-0">
-                    
-                    <!-- Header with Arrows -->
-                    <div class="flex items-center justify-between mb-8">
+                <a href="{{ url('/news-event') }}" class="inline-flex items-center gap-2.5 bg-[#171513] hover:bg-[#2c2824] text-white px-6 py-3 rounded-[6px] text-[13px] font-medium font-sans-luxury transition group shadow-sm shrink-0 w-fit">
+                    <span>Lihat Semua News &amp; Event</span>
+                    <svg class="w-3.5 h-3.5 transform group-hover:translate-x-1 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+                @if($featuredNews)
+                <!-- Left: Featured News & Event (Col 7) -->
+                <a href="{{ url('/news-event') }}" class="lg:col-span-7 group bg-[#faf8f5] rounded-3xl overflow-hidden border border-[#ede7dd] hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                    <div class="relative aspect-[16/9] overflow-hidden bg-[#eee8dd]">
+                        <img
+                            src="{{ $featuredNews['image'] }}"
+                            alt="{{ $featuredNews['title'] }}"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                        <span class="absolute top-4 left-4 bg-white/95 backdrop-blur-md px-3.5 py-1 rounded-full text-[11px] font-semibold text-[#171513] border border-white shadow-xs">
+                            {{ $featuredNews['category'] }}
+                        </span>
+                    </div>
+                    <div class="p-7 sm:p-8 flex-1 flex flex-col justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-[0.25em] text-[#8e857e] font-sans-luxury font-medium block mb-2">
-                                T E S T I M O N I
-                            </span>
-                            <h3 class="font-serif-luxury text-2xl sm:text-3xl text-[#171513] font-normal">
-                                Apa Kata Mereka?
+                            <div class="flex flex-wrap items-center gap-3 text-xs text-[#8e857e] mb-2.5 font-sans-luxury">
+                                @if(!empty($featuredNews['event_date']))
+                                    <span>{{ $featuredNews['event_date'] }}</span>
+                                @endif
+                                @if(!empty($featuredNews['event_date']) && !empty($featuredNews['location']))
+                                    <span>&bull;</span>
+                                @endif
+                                @if(!empty($featuredNews['location']))
+                                    <span>{{ $featuredNews['location'] }}</span>
+                                @endif
+                            </div>
+                            <h3 class="font-serif-luxury text-2xl sm:text-3xl text-[#171513] font-normal leading-snug mb-3 group-hover:text-[#7c6a53] transition">
+                                {{ $featuredNews['title'] }}
                             </h3>
+                            <p class="text-[#68625c] text-[13.5px] leading-relaxed font-sans-luxury line-clamp-3">
+                                {{ $featuredNews['summary'] }}
+                            </p>
                         </div>
-
-                        <!-- Testimonial Slider Controls -->
-                        <div class="flex items-center space-x-2">
-                            <button type="button" id="testi-prev" class="w-8 h-8 rounded-full border border-[#d8d2c9] bg-white hover:bg-[#f7f4ee] flex items-center justify-center text-[#171513] transition active:scale-95 shadow-2xs" aria-label="Previous Testimonial">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                                </svg>
-                            </button>
-                            <button type="button" id="testi-next" class="w-8 h-8 rounded-full border border-[#d8d2c9] bg-white hover:bg-[#f7f4ee] flex items-center justify-center text-[#171513] transition active:scale-95 shadow-2xs" aria-label="Next Testimonial">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                                </svg>
-                            </button>
+                        <div class="pt-5 mt-5 border-t border-[#ede7dd] inline-flex items-center gap-2 text-xs font-semibold text-[#171513]">
+                            <span>Baca Selengkapnya</span>
+                            <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
                         </div>
                     </div>
+                </a>
+                @endif
 
-                    <!-- Testimonial Card -->
-                    <div class="bg-[#faf8f5] rounded-2xl p-7 border border-[#ede7dd] relative transition-all duration-300" id="testi-card">
-                        
-                        <!-- Top Quote Mark -->
-                        <div class="text-[#e2dacb] font-serif-luxury text-5xl leading-none -mb-3 select-none">
-                            “
+                <!-- Right: Secondary News & Events List (Col 5) -->
+                <div class="lg:col-span-5 flex flex-col gap-5 justify-between">
+                    @foreach($secondaryNews as $item)
+                    <a href="{{ url('/news-event') }}" class="group bg-[#faf8f5] hover:bg-[#f5f1ea] rounded-2xl p-4 sm:p-5 border border-[#ede7dd] transition-all duration-300 flex gap-4 items-center">
+                        <div class="w-24 h-24 sm:w-28 sm:h-24 rounded-xl overflow-hidden bg-[#eee8dd] shrink-0">
+                            <img
+                                src="{{ $item['image'] }}"
+                                alt="{{ $item['title'] }}"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
                         </div>
-
-                        <!-- Quote Text -->
-                        <p class="text-[#4e4842] text-[13.5px] sm:text-[14px] leading-relaxed mb-6 font-sans-luxury" id="testi-quote">
-                            Pelatihannya sangat profesional dan membantu saya lebih percaya diri. Sekarang saya sudah mendapatkan kesempatan untuk ikut fashion show dan photoshoot komersial.
-                        </p>
-
-                        <!-- Author & Rating Row -->
-                        <div class="flex items-center justify-between pt-4 border-t border-[#eee7dc]">
-                            <!-- Author Profile -->
-                            <div class="flex items-center space-x-3.5">
-                                <img 
-                                    src="{{ asset('images/site/avatar_nadia.png') }}" 
-                                    alt="Nadia Putri" 
-                                    class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-2xs"
-                                    id="testi-avatar"
-                                />
-                                <div>
-                                    <h4 class="font-sans-luxury text-[13.5px] font-bold text-[#171513]" id="testi-name">
-                                        Nadia Putri
-                                    </h4>
-                                    <p class="font-sans-luxury text-[11px] text-[#8e857e]" id="testi-role">
-                                        Alumni Basic Modeling 2024
-                                    </p>
-                                </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2 text-[10.5px] text-[#8e857e] mb-1 font-sans-luxury">
+                                <span class="px-2 py-0.5 rounded-full bg-white border border-[#ede7dd] text-[#171513] font-semibold">
+                                    {{ $item['category'] }}
+                                </span>
+                                @if(!empty($item['event_date']))
+                                    <span>{{ $item['event_date'] }}</span>
+                                @endif
                             </div>
-
-                            <!-- Star Rating -->
-                            <div class="flex items-center space-x-0.5 text-[#d49e4e]" aria-label="5 out of 5 stars">
-                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                            </div>
+                            <h4 class="font-serif-luxury text-lg text-[#171513] leading-snug line-clamp-2 group-hover:text-[#7c6a53] transition">
+                                {{ $item['title'] }}
+                            </h4>
+                            @if(!empty($item['location']))
+                                <p class="text-[11px] text-[#8e857e] mt-1 truncate font-sans-luxury">{{ $item['location'] }}</p>
+                            @endif
                         </div>
+                    </a>
+                    @endforeach
 
+                    @if(empty($secondaryNews))
+                    <div class="bg-[#faf8f5] rounded-2xl p-6 border border-[#ede7dd] text-xs text-[#78716c]">
+                        Nantikan pengumuman event dan berita terbaru Siluet Model Tala lainnya di halaman <a href="{{ url('/news-event') }}" class="underline font-semibold text-[#171513]">News &amp; Event</a>.
                     </div>
-
+                    @endif
                 </div>
-
             </div>
         </div>
     </section>
@@ -1368,75 +1380,6 @@
         }
 
         // Keep hero model photo fixed; other page carousels remain independent.
-
-        // Testimonial Carousel Data
-        @php
-            $defaultTestimonials = [
-                [
-                    'quote' => 'Pelatihannya sangat profesional dan membantu saya lebih percaya diri. Sekarang saya sudah mendapatkan kesempatan untuk ikut fashion show dan photoshoot komersial.',
-                    'name' => 'Nadia Putri',
-                    'role' => 'Alumni Basic Modeling 2024',
-                    'avatar' => asset('images/site/avatar_nadia.png')
-                ],
-                [
-                    'quote' => 'Kurikulum runway & catwalk di Siluet Model Tala benar-benar mengubah cara saya berjalan dan postur tubuh. Mentornya sangat sabar dan detail dalam memberi evaluasi.',
-                    'name' => 'Jessica Tania',
-                    'role' => 'Alumni Runway & Catwalk 2024',
-                    'avatar' => asset('images/site/card_commercial.png')
-                ],
-                [
-                    'quote' => 'Networking yang dibangun Siluet Model Tala sangat membantu karier saya. Setelah lulus, saya langsung terhubung dengan dua agensi fashion ternama di Jakarta.',
-                    'name' => 'Aura Clarissa',
-                    'role' => 'Alumni Advanced Modeling 2023',
-                    'avatar' => asset('images/site/card_advanced.png')
-                ]
-            ];
-            $formattedTestimonials = [];
-            if (isset($testimonials) && $testimonials->count() > 0) {
-                foreach ($testimonials as $t) {
-                    $formattedTestimonials[] = [
-                        'quote' => $t->data['quote'] ?? 'Pelatihan modeling yang sangat luar biasa di Siluet Model Tala.',
-                        'name' => $t->data['name'] ?? 'Alumni',
-                        'role' => $t->data['role'] ?? 'Alumni Siluet Tala',
-                        'avatar' => !empty($t->data['avatar']) ? $t->data['avatar'] : asset('images/site/avatar_nadia.png'),
-                    ];
-                }
-            }
-            $finalTestimonials = !empty($formattedTestimonials) ? $formattedTestimonials : $defaultTestimonials;
-        @endphp
-        const testimonials = @json($finalTestimonials);
-
-        let currentTestiIndex = 0;
-        const testiQuote = document.getElementById('testi-quote');
-        const testiName = document.getElementById('testi-name');
-        const testiRole = document.getElementById('testi-role');
-        const testiAvatar = document.getElementById('testi-avatar');
-        const testiPrev = document.getElementById('testi-prev');
-        const testiNext = document.getElementById('testi-next');
-
-        function updateTestimonial(idx) {
-            if (!testiQuote) return;
-            const item = testimonials[idx];
-            testiQuote.style.opacity = '0';
-            setTimeout(() => {
-                testiQuote.textContent = item.quote;
-                testiName.textContent = item.name;
-                testiRole.textContent = item.role;
-                testiAvatar.src = item.avatar;
-                testiQuote.style.opacity = '1';
-            }, 180);
-        }
-
-        if (testiPrev && testiNext) {
-            testiPrev.addEventListener('click', () => {
-                currentTestiIndex = (currentTestiIndex - 1 + testimonials.length) % testimonials.length;
-                updateTestimonial(currentTestiIndex);
-            });
-            testiNext.addEventListener('click', () => {
-                currentTestiIndex = (currentTestiIndex + 1) % testimonials.length;
-                updateTestimonial(currentTestiIndex);
-            });
-        }
 
         // =========================================================================
         // CONTINUOUS PHYSICS-BASED 2.5D RUNWAY CAROUSEL (REAL-TIME SCRUBBING & LERP)

@@ -162,6 +162,51 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // 5. News & Event Records
+        $newsItems = [
+            [
+                'title' => 'Siluet Model Tala Buka Audisi Talent & Runway Showcase 2026',
+                'category' => 'Event',
+                'event_date' => '20 Desember 2026',
+                'location' => 'Pelaihari, Tanah Laut',
+                'summary' => 'Audisi terbuka untuk kategori Women, Men, dan Kids yang ingin tampil di panggung fashion showcase tahunan Siluet Model Tala.',
+                'content' => 'Siluet Model Tala mengundang talenta muda berbakat dari Tanah Laut dan sekitarnya untuk mengikuti Audisi Talent & Runway Showcase 2026. Peserta akan mendapatkan sesi evaluasi postur, catwalk dasar, serta kesempatan beasiswa pelatihan modeling intensif bersama mentor profesional.',
+                'image' => '/images/site/card_runway.png',
+            ],
+            [
+                'title' => 'Kolaborasi Editorial Busana Sasirangan Modern Kalimantan Selatan',
+                'category' => 'News',
+                'event_date' => '05 Desember 2026',
+                'location' => 'Studio Utama Siluet Tala',
+                'summary' => 'Para talent unggulan Siluet Model Tala dipercaya membawakan koleksi sasirangan kontemporer karya desainer lokal untuk kampanye digital.',
+                'content' => 'Dalam proyek editorial terbaru bulan ini, model binaan Siluet Model Tala berkolaborasi dengan desainer wastra lokal untuk mempromosikan kain sasirangan modern ke audiens nasional melalui kampanye lookbook dan video fashion film.',
+                'image' => '/images/site/card_advanced.png',
+            ],
+            [
+                'title' => 'Workshop Beauty Class, Grooming & Confidence Building',
+                'category' => 'Event',
+                'event_date' => '12 Januari 2027',
+                'location' => 'Aula Siluet Academy Pelaihari',
+                'summary' => 'Pelatihan khusus tata rias panggung, etika berbicara di depan publik, dan teknik posing komersial untuk pemula dan member aktif.',
+                'content' => 'Workshop intensif satu hari yang dirancang untuk membekali member dengan keterampilan personal branding, perawatan penampilan profesional, serta simulasi casting iklan komersial dan pageant.',
+                'image' => '/images/site/card_commercial.png',
+            ],
+        ];
+
+        foreach ($newsItems as $news) {
+            PortalRecord::firstOrCreate(
+                [
+                    'type' => 'news',
+                    'data->title' => $news['title'],
+                ],
+                [
+                    'type' => 'news',
+                    'status' => 'Aktif',
+                    'data' => $news,
+                ]
+            );
+        }
+
         // 6. Programs (Make sure programs 1-4 exist)
         $programs = Program::all();
         if ($programs->isEmpty()) {

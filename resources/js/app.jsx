@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import WomenRoster from './components/WomenRoster.jsx';
 import MenRoster from './components/MenRoster.jsx';
 import KidsRoster from './components/KidsRoster.jsx';
-import HighlightsGallery from './components/HighlightsGallery.jsx';
+import NewsEventShowcase from './components/NewsEventShowcase.jsx';
 import AcademyCourses from './components/AcademyCourses.jsx';
 import MentorShowcase from './components/MentorShowcase.jsx';
 import AboutInteractive from './components/AboutInteractive.jsx';
@@ -21,6 +21,7 @@ import AdminSchedule from './components/admin/AdminSchedule.jsx';
 import AdminPayments from './components/admin/AdminPayments.jsx';
 import AdminCertificates from './components/admin/AdminCertificates.jsx';
 import AdminGallery from './components/admin/AdminGallery.jsx';
+import AdminNewsEvent from './components/admin/AdminNewsEvent.jsx';
 import AdminRunway from './components/admin/AdminRunway.jsx';
 import AdminChatbotKnowledge from './components/admin/AdminChatbotKnowledge.jsx';
 import AdminReports from './components/admin/AdminReports.jsx';
@@ -35,7 +36,7 @@ const components = {
     WomenRoster,
     MenRoster,
     KidsRoster,
-    HighlightsGallery: (props) => <HighlightsGallery {...props} />,
+    NewsEventShowcase,
     AcademyCourses,
     MentorShowcase,
     AboutInteractive,
@@ -50,6 +51,7 @@ const components = {
     AdminPayments,
     AdminCertificates,
     AdminGallery,
+    AdminNewsEvent,
     AdminRunway,
     AdminChatbotKnowledge,
     AdminReports,

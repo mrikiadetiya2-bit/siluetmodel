@@ -324,14 +324,15 @@ Daftar Kelas yang Tersedia:
 {$programList}
 SECTION;
 
-        // 3. Divisi Talenta & Virtual Runway (Halaman /, /women, /men, /kids, /highlights)
+        // 3. Divisi Talenta & Virtual Runway (Halaman /, /women, /men, /kids, /news-event)
         $runwayList = $this->fetchPublicRunwayModelsSafe();
         $sections[] = <<<SECTION
-[DIVISI TALENTA & VIRTUAL RUNWAY 3D (/women, /men, /kids, /highlights)]
+[DIVISI TALENTA, VIRTUAL RUNWAY 3D & NEWS EVENT (/women, /men, /kids, /news-event)]
 - Divisi Women Talents (/women): Model runway, editorial photoshoot, duta pariwisata, dan model iklan komersial wanita.
 - Divisi Men Talents (/men): Model fashion week pria, setelan formal/smart casual, dan duta budaya.
 - Divisi Kids & Teens (/kids): Pembinaan bibit muda usia 4-17 tahun untuk melatih keberanian panggung, postur sehat, dan ekspresi ceria.
-- Panggung Virtual Runway 3D (di Beranda /): Fitur interaktif panggung runway digital di website tempat pengunjung dapat menggeser barisan model, melihat busana Sasirangan Heritage Blazer dan Modern Cape Blazer, serta detail tinggi badan talenta.
+- Halaman News & Event (/news-event): Berita terbaru, pengumuman audisi, workshop, dan agenda acara Siluet Model Tala.
+- Panggung Virtual Runway 3D (di Beranda /): Fitur interaktif panggung runway digital di website tempat pengunjung dapat menggeser barisan model serta melihat profil umur, postur, pengalaman, dan prestasi talenta.
 {$runwayList}
 SECTION;
 
@@ -656,7 +657,8 @@ SECTION;
             '/women' => 'Halaman Talenta Model Wanita (Women Talents)',
             '/men' => 'Halaman Talenta Model Pria (Men Talents)',
             '/kids' => 'Halaman Talenta Anak & Remaja (Kids & Teens)',
-            '/highlights' => 'Halaman Dokumentasi & Runway Highlights',
+            '/news-event' => 'Halaman News & Event Siluet Model Tala',
+            '/highlights' => 'Halaman News & Event Siluet Model Tala',
             '/mentor' => 'Halaman Tim Mentor & Pelatih',
             '/mentors' => 'Halaman Tim Mentor & Pelatih',
             '/jadwal-kelas' => 'Halaman Jadwal Kelas Member',
@@ -748,10 +750,10 @@ SECTION;
             ];
         }
 
-        // 6. Divisi Talenta (Women, Men, Kids, Highlights)
-        if (preg_match('/\b(women|men|pria|wanita|anak|kids|teen|highlights|event|fashion show|komersial|editorial)\b/', $lower)) {
+        // 6. Divisi Talenta & News Event (Women, Men, Kids, News & Event)
+        if (preg_match('/\b(women|men|pria|wanita|anak|kids|teen|news|berita|event|acara|fashion show|komersial|editorial)\b/', $lower)) {
             return [
-                'reply' => "Siluet Model Tala menaungi talenta profesional dalam beberapa divisi: Divisi Model Wanita (/women), Divisi Model Pria (/men), serta Divisi Anak & Remaja (/kids). Talenta kami aktif tampil di ajang fashion week, pemotretan komersial brand, dan duta kebudayaan daerah!",
+                'reply' => "Siluet Model Tala menaungi talenta profesional dalam divisi Model Wanita (/women), Model Pria (/men), serta Anak & Remaja (/kids). Untuk info berita terbaru, audisi, dan agenda acara, kunjungi halaman News & Event (/news-event)!",
                 'emotion' => 'happy',
             ];
         }

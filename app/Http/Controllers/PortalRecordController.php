@@ -13,7 +13,7 @@ use RuntimeException;
 
 class PortalRecordController extends Controller
 {
-    private const TYPES = ['gallery', 'settings', 'contact', 'certificate', 'booking', 'runway'];
+    private const TYPES = ['gallery', 'news', 'settings', 'contact', 'certificate', 'booking', 'runway'];
 
     public function __construct(
         private readonly BackgroundRemovalService $backgroundRemoval,
@@ -157,6 +157,27 @@ class PortalRecordController extends Controller
             $data['data'] = $galleryData;
         }
 
+        if ($record->type === 'news') {
+            $request->validate([
+                'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+                'data.title' => ['sometimes', 'required', 'string', 'max:255'],
+                'data.category' => ['sometimes', 'required', 'in:News,Event'],
+                'data.event_date' => ['nullable', 'string', 'max:100'],
+                'data.location' => ['nullable', 'string', 'max:255'],
+                'data.summary' => ['nullable', 'string', 'max:500'],
+                'data.content' => ['sometimes', 'required', 'string', 'max:5000'],
+            ]);
+            $newsData = array_merge($record->data ?? [], $request->input('data', []));
+            if ($request->hasFile('image')) {
+                $oldImage = $record->data['image'] ?? null;
+                $newsData['image'] = '/storage/' . $request->file('image')->store('news', 'public');
+                if (is_string($oldImage) && str_starts_with($oldImage, '/storage/')) {
+                    Storage::disk('public')->delete(substr($oldImage, strlen('/storage/')));
+                }
+            }
+            $data['data'] = $newsData;
+        }
+
         if ($record->type === 'runway') {
             $maxKb = (int) config('services.rembg.max_upload_kb', 5120);
             $request->validate([
@@ -233,6 +254,12 @@ class PortalRecordController extends Controller
                 }
             }
         }
+        if ($record->type === 'news') {
+            $image = $record->data['image'] ?? null;
+            if (is_string($image) && str_starts_with($image, '/storage/')) {
+                Storage::disk('public')->delete(substr($image, strlen('/storage/')));
+            }
+        }
         if ($record->type === 'runway') {
             $this->backgroundRemoval->deleteStoredRunwayAssets($record->data ?? []);
         }
@@ -243,7 +270,7 @@ class PortalRecordController extends Controller
 
     public function publicIndex(string $type): JsonResponse
     {
-        abort_unless(in_array($type, ['gallery', 'mentor', 'schedule', 'runway'], true), 404);
+        abort_unless(in_array($type, ['gallery', 'news', 'mentor', 'schedule', 'runway'], true), 404);
 
         $query = PortalRecord::query()->where('type', $type)->where('status', 'Aktif');
 
@@ -307,6 +334,21 @@ class PortalRecordController extends Controller
             $storedPath = '/storage/' . $uploadedImage->store('gallery', 'public');
             $data['data']['image'] = $storedPath;
             $data['data']['images'] = [$storedPath];
+        }
+
+        if ($type === 'news') {
+            $request->validate([
+                'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+                'data.title' => ['required', 'string', 'max:255'],
+                'data.category' => ['required', 'in:News,Event'],
+                'data.event_date' => ['nullable', 'string', 'max:100'],
+                'data.location' => ['nullable', 'string', 'max:255'],
+                'data.summary' => ['nullable', 'string', 'max:500'],
+                'data.content' => ['required', 'string', 'max:5000'],
+            ]);
+            if ($request->hasFile('image')) {
+                $data['data']['image'] = '/storage/' . $request->file('image')->store('news', 'public');
+            }
         }
 
         if ($type === 'runway') {

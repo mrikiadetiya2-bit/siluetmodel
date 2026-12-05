@@ -39,7 +39,7 @@
                     <li><a href="{{ url('/women') }}" class="hover:text-white transition">Women Talents</a></li>
                     <li><a href="{{ url('/men') }}" class="hover:text-white transition">Men Talents</a></li>
                     <li><a href="{{ url('/kids') }}" class="hover:text-white transition">Kids & Teens</a></li>
-                    <li><a href="{{ url('/highlights') }}" class="hover:text-white transition">Runway Highlights</a></li>
+                    <li><a href="{{ url('/news-event') }}" class="hover:text-white transition">News &amp; Event</a></li>
                 </ul>
             </div>
 
