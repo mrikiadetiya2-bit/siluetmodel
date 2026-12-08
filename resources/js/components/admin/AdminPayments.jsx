@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import AdminLayout from './AdminLayout.jsx';
-import { Download, CheckCircle2, XCircle, Clock, AlertCircle, Search, Filter } from 'lucide-react';
+import { Download, CheckCircle2, XCircle, Clock, AlertCircle, Search, Filter, RefreshCw } from 'lucide-react';
 import { api, apiErrorMessage } from '../../services/api.js';
 
 function Toast({ message, type = 'success' }) {
@@ -93,6 +93,24 @@ export default function AdminPayments() {
         }
     };
 
+    const syncMidtrans = async (payment) => {
+        if (processing) return;
+        setProcessing(payment.id);
+        try {
+            const res = await api(`/api/admin/payments/${payment.id}/sync-midtrans`, { method: 'POST' });
+            if (res?.settled) {
+                showToast(`Transaksi ${payment.midtrans_order_id} LUNAS via Midtrans! Akun Member aktif.`);
+            } else {
+                showToast(`Status Midtrans saat ini: ${(res?.midtrans_status || 'pending').toUpperCase()}`);
+            }
+            await load();
+        } catch (e) {
+            showToast(apiErrorMessage(e), 'error');
+        } finally {
+            setProcessing(null);
+        }
+    };
+
     const filtered = useMemo(() => {
         return payments.filter(p => {
             const matchStatus = filterStatus === 'semua' || p.status === filterStatus;
@@ -116,7 +134,7 @@ export default function AdminPayments() {
                 <div>
                     <span className="text-[10px] tracking-[0.28em] uppercase font-semibold text-[#8c827a]">TRANSAKSI & INVOICE</span>
                     <h1 className="mt-1 font-serif text-3xl sm:text-4xl text-[#1c1a17] font-normal tracking-tight">Pembayaran & Keuangan</h1>
-                    <p className="mt-1 text-sm text-[#78716c]">Konfirmasi atau tolak pembayaran peserta secara manual.</p>
+                    <p className="mt-1 text-sm text-[#78716c]">Kelola transaksi pembayaran otomatis Midtrans Payment Gateway maupun konfirmasi manual.</p>
                 </div>
                 <a href="/api/admin/reports?per_page=100" className="inline-flex items-center gap-2 rounded-xl bg-[#1c1a17] px-4 py-2.5 text-sm text-white hover:bg-black transition">
                     <Download className="h-4 w-4" />Unduh JSON
@@ -186,6 +204,11 @@ export default function AdminPayments() {
                                     <td className="p-3 px-4 font-semibold text-[#1c1a17]">{money(payment.amount)}</td>
                                     <td className="p-3 px-4">
                                         {statusBadge(payment.status)}
+                                        {payment.midtrans_order_id && (
+                                            <span className="block mt-1 text-[10.5px] text-[#68625c] font-mono">
+                                                Midtrans: {payment.midtrans_payment_type ? payment.midtrans_payment_type.toUpperCase() : 'SNAP'} · {payment.midtrans_transaction_status || 'pending'}
+                                            </span>
+                                        )}
                                         {payment.proof_path && (
                                             <a
                                                 href={`/storage/${payment.proof_path}`}
@@ -201,6 +224,17 @@ export default function AdminPayments() {
                                         <div className="flex items-center justify-end gap-2">
                                             {payment.status === 'pending' && (
                                                 <>
+                                                    {payment.midtrans_order_id && (
+                                                        <button
+                                                            disabled={processing === payment.id}
+                                                            onClick={() => syncMidtrans(payment)}
+                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded-lg text-xs font-medium transition disabled:opacity-50 cursor-pointer"
+                                                            title="Cek status terbaru dari server Midtrans"
+                                                        >
+                                                            <RefreshCw className="w-3.5 h-3.5" />
+                                                            Sync Midtrans
+                                                        </button>
+                                                    )}
                                                     <button
                                                         disabled={processing === payment.id}
                                                         onClick={() => confirm(payment)}

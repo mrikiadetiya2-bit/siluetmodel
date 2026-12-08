@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Services\FonnteService;
-use App\Services\MemberShowcaseService;
+use App\Services\MidtransService;
+use App\Services\PaymentFulfillmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class AdminPaymentController extends Controller
 {
@@ -25,55 +26,45 @@ class AdminPaymentController extends Controller
         return response()->json($query->paginate(min($request->integer('per_page', 50), 200)));
     }
 
-    public function confirm(Request $request, Payment $payment, FonnteService $fonnte, MemberShowcaseService $showcase): JsonResponse
+    public function confirm(Request $request, Payment $payment, PaymentFulfillmentService $fulfillment): JsonResponse
     {
         if ($payment->status === 'paid') {
             return response()->json(['message' => 'Pembayaran sudah dikonfirmasi sebelumnya.'], 422);
         }
 
-        $enrollment = DB::transaction(function () use ($request, $payment, $showcase) {
-            $payment->update([
-                'status' => 'paid',
-                'paid_at' => now(),
-                'provider_reference' => $request->string('reference') ?: $payment->provider_reference,
-            ]);
+        $result = $fulfillment->markAsPaid($payment, [
+            'provider_reference' => $request->string('reference')->toString() ?: $payment->provider_reference,
+        ]);
 
-            $enrollment = $payment->enrollment()->with(['participant.user', 'program'])->first();
-            if ($enrollment) {
-                $enrollment->update(['status' => 'confirmed']);
-                if ($enrollment->participant && $enrollment->participant->approval_status !== 'approved') {
-                    $enrollment->participant->update([
-                        'approval_status' => 'approved',
-                        'approved_at' => $enrollment->participant->approved_at ?: now(),
-                    ]);
-                }
-                if ($enrollment->participant?->user) {
-                    $enrollment->participant->user->syncMembershipRole();
-                    $showcase->ensureDraftRecordsForMember(
-                        $enrollment->participant->user,
-                        $enrollment->participant,
-                        $enrollment->program,
-                    );
-                }
-            }
-
-            return $enrollment;
-        });
-
-        $waResult = ['sent' => false, 'status' => 'skipped'];
-        if ($enrollment?->participant?->user) {
-            $waResult = $fonnte->sendPaymentVerified(
-                $enrollment->participant->user,
-                $enrollment->participant,
-                $enrollment->program,
-                url('/login')
-            );
-        }
-
-        $payload = $payment->refresh()->load(['enrollment.participant.user', 'enrollment.program'])->toArray();
-        $payload['whatsapp'] = $waResult;
+        $payload = $result['payment']->toArray();
+        $payload['whatsapp'] = $result['whatsapp'];
 
         return response()->json($payload);
+    }
+
+    public function syncMidtrans(Payment $payment, MidtransService $midtrans, PaymentFulfillmentService $fulfillment): JsonResponse
+    {
+        if (! $payment->midtrans_order_id) {
+            return response()->json([
+                'message' => 'Pembayaran ini belum memiliki transaksi Midtrans.',
+            ], 422);
+        }
+
+        try {
+            $statusPayload = $midtrans->fetchTransactionStatus($payment->midtrans_order_id);
+            $syncResult = $midtrans->syncPaymentWithMidtransPayload($payment, $statusPayload, $fulfillment);
+
+            $payload = $syncResult['payment']->toArray();
+            $payload['whatsapp'] = $syncResult['whatsapp'];
+            $payload['midtrans_status'] = $syncResult['transaction_status'];
+            $payload['settled'] = $syncResult['settled'];
+
+            return response()->json($payload);
+        } catch (Throwable $e) {
+            return response()->json([
+                'message' => $e->getMessage() ?: 'Gagal memeriksa status Midtrans.',
+            ], 422);
+        }
     }
 
     public function reject(Request $request, Payment $payment, FonnteService $fonnte): JsonResponse

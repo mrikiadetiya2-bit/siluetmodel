@@ -61,4 +61,16 @@ return [
         'ca_bundle' => env('FONNTE_CA_BUNDLE'),
     ],
 
+    'midtrans' => [
+        'merchant_id' => env('MIDTRANS_MERCHANT_ID'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'is_production' => filter_var(env('MIDTRANS_IS_PRODUCTION', false), FILTER_VALIDATE_BOOL),
+        'snap_url' => env('MIDTRANS_SNAP_URL'),
+        'api_url' => env('MIDTRANS_API_URL'),
+        'snap_js_url' => env('MIDTRANS_SNAP_JS_URL'),
+        'timeout' => (int) env('MIDTRANS_TIMEOUT', 20),
+        'verify_ssl' => filter_var(env('MIDTRANS_VERIFY_SSL', true), FILTER_VALIDATE_BOOL),
+    ],
+
 ];

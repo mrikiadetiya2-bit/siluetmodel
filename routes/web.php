@@ -119,6 +119,9 @@ Route::post('/register', [App\Http\Controllers\AuthController::class, 'register'
 Route::get('/pembayaran-member/{token}', [App\Http\Controllers\MemberPaymentController::class, 'showPage']);
 Route::get('/api/member-payment/{token}', [App\Http\Controllers\MemberPaymentController::class, 'detail']);
 Route::post('/api/member-payment/{token}', [App\Http\Controllers\MemberPaymentController::class, 'submitProof']);
+Route::post('/api/member-payment/{token}/snap', [App\Http\Controllers\MemberPaymentController::class, 'createSnapToken']);
+Route::post('/api/member-payment/{token}/check-status', [App\Http\Controllers\MemberPaymentController::class, 'checkMidtransStatus']);
+Route::post('/api/midtrans/notification', [App\Http\Controllers\MemberPaymentController::class, 'midtransNotification']);
 
 // Lupa Password Member via WhatsApp Fonnte OTP
 Route::post('/api/forgot-password/request', [App\Http\Controllers\MemberProfileController::class, 'requestForgotPasswordOtp'])->middleware('throttle:6,1');
@@ -171,6 +174,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('api/admin')->group
     // Payments
     Route::get('/payments', [App\Http\Controllers\AdminPaymentController::class, 'index']);
     Route::patch('/payments/{payment}/confirm', [App\Http\Controllers\AdminPaymentController::class, 'confirm']);
+    Route::post('/payments/{payment}/sync-midtrans', [App\Http\Controllers\AdminPaymentController::class, 'syncMidtrans']);
     Route::patch('/payments/{payment}/reject', [App\Http\Controllers\AdminPaymentController::class, 'reject']);
     // Enrollments
     Route::patch('/enrollments/{enrollment}/status', [App\Http\Controllers\AdminEnrollmentController::class, 'updateStatus']);
